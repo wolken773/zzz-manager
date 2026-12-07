@@ -133,6 +133,12 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
   .g-row{grid-template-columns:86px 1fr 20px;gap:7px}
 }
 @media(max-width:390px){.c-discs{grid-template-columns:1fr}}
+html,body{max-width:100%;overflow-x:hidden}
+header,main,.wrap{width:100%;min-width:0}
+main>*,.panel,.panel>*,.grid>*,.grid3>*,.statgrid>*,.discs-in>*,.equip-card,.equip-card>*,.field,.disc,.c-disc,.c-topcard,.c-gauge-box,.c-headinfo{min-width:0;max-width:100%}
+.picker-btn{white-space:normal;word-break:break-word;min-width:0}
+.picker-btn>div,.picker-btn>span,.row.nowrap>*{min-width:0}
+@media(max-width:440px){.row.nowrap{flex-wrap:wrap}}
 </style>
 html,body{overflow-x:clip;max-width:100%}
 main,#inputScreen,#confirmScreen{grid-template-columns:minmax(0,1fr)}
