@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ZZZ Manager">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-512.png">
 <title>ZZZ Character Manager v7</title>
 <style>
 :root{color-scheme:dark;--bg:#101116;--panel:#1b1d25;--panel2:#252833;--line:#343846;--text:#f3f4f7;--muted:#a8adba;--gold:#e8b84c;--green:#43c58a;--blue:#3c8ee6;--red:#e56b6f}
@@ -229,6 +232,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
 <div id="pickerModal" class="modal-backdrop" role="dialog" aria-modal="true"><div class="modal"><div class="modal-head"><b id="modalTitle">選択</b><button id="modalClose" class="sm">✕ 閉じる</button></div><div class="modal-tools" id="modalTools"><div class="row nowrap"><input id="modalSearch" placeholder="名前・ステータスで検索..."><button id="modalToggleCustom" class="sm primary">＋ 新規登録</button></div><div id="modalTabs" class="modal-tabs"></div><div id="modalCustomBox" class="custom-form" style="display:none"></div></div><div id="modalList" class="modal-body"></div><div class="modal-foot"><span class="xs" id="modalHint">クリックして選択</span><button id="modalClear" class="sm danger" style="display:none">選択解除</button></div></div></div>
 <script>
 (function setupPWA(){
+if(location.protocol!=="file:"){if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});return;}
   try{
     const c=document.createElement("canvas");c.width=c.height=512;const x=c.getContext("2d");
     const g=x.createLinearGradient(0,0,512,512);g.addColorStop(0,"#1d2438");g.addColorStop(1,"#0e1017");
