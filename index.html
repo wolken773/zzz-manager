@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12141e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ZZZ Manager">
+<title>ZZZ Character Manager v7</title>
+<style>
+:root{color-scheme:dark;--bg:#101116;--panel:#1b1d25;--panel2:#252833;--line:#343846;--text:#f3f4f7;--muted:#a8adba;--gold:#e8b84c;--green:#43c58a;--blue:#3c8ee6;--red:#e56b6f}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#171a27,#101116 40%);color:var(--text);font:14px system-ui,-apple-system,"Noto Sans JP",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{padding:calc(10px + env(safe-area-inset-top)) 14px 10px;position:sticky;top:0;background:#12141ef2;backdrop-filter:blur(12px);z-index:20;border-bottom:1px solid var(--line)}
+.wrap{max-width:980px;margin:auto;display:grid;gap:9px}
+h1{font-size:17px;margin:0}.sub{color:var(--muted);font-size:11px}
+main{max-width:980px;margin:auto;padding:12px;display:grid;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;display:grid;gap:12px}
+h2{font-size:15px;margin:0}h3{margin:0;font-size:13px}
+.small{font-size:12px;color:var(--muted)}.xs{font-size:11px;color:var(--muted);line-height:1.45}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.nowrap{flex-wrap:nowrap}
+select,input,textarea,button{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 9px}
+input,select,textarea{min-width:0;width:100%}
+button{cursor:pointer;white-space:nowrap}button:hover{border-color:#5b647d}
+button.primary{background:#2d5a8e;border-color:#457cb8}
+button.goldbtn{background:#4b3c1c;border-color:#8a6c2d;color:#ffd36c}
+button.danger{background:#4a2328;border-color:#7d3a42;color:#ffb4b7}
+button.sm{padding:6px 9px;font-size:12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#151720;padding:4px;border-radius:11px}
+.tabs button{border:0;background:transparent;color:var(--muted);font-weight:700;padding:9px;border-radius:8px}
+.tabs button.active{background:#303747;color:#fff;box-shadow:inset 0 0 0 1px #52627c}
+.seg{display:inline-flex;background:#151720;border:1px solid var(--line);border-radius:9px;padding:2px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--muted);padding:4px 10px;font-size:12px;font-weight:700;border-radius:7px}
+.seg button.active{background:#315d91;color:#fff}
+.field{display:grid;gap:4px}.field label{font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.statgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat{background:var(--panel2);padding:10px;border-radius:10px;border:1px solid var(--line);display:grid;gap:6px}
+.stat.good{border-color:#92722e;background:#2b2619}.stat.done{border-color:#2f7d5b}
+.stat .name{font-size:12px;color:var(--muted);font-weight:700}.stat.good .name{color:#ffd36c}
+.stat input.auto-locked{background:#1b202b;border-color:#354a66;color:#9cc7ff;font-weight:700}
+.stat input.combat-locked{background:#231d30;border-color:#5d468a;color:#d6bcfa;font-weight:700}
+.tag{font-size:11px;border-radius:99px;padding:2px 8px;background:#333846;color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.tag.good{background:#493b1c;color:#ffd36c}.tag.ok{background:#1c4332;color:#6de4ad}.tag.lack{background:#3e2a23;color:#f5a67e}.tag.blue{background:#1f334d;color:#93c5fd}
+.switch-pill{display:inline-flex;align-items:center;gap:5px;background:#1d2533;border:1px solid #3b5375;padding:4px 9px;border-radius:99px;font-size:11px;cursor:pointer;user-select:none}
+.switch-pill.combat{background:#291f3d;border-color:#6948a8;color:#e2ceff}
+.switch-pill input{width:auto;accent-color:var(--blue);margin:0}
+.equip-card{background:#1e222c;border:1px solid var(--line);border-radius:11px;padding:10px;display:grid;gap:8px}
+.picker-btn{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:#1a1e28;border:1px solid #3c465e;padding:8px 10px;border-radius:9px}
+.discs-in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.disc{background:#22252d;border:1px solid var(--line);border-radius:11px;padding:10px;display:grid;gap:7px;min-width:0}
+.mainstat{font-weight:700;font-size:13px;padding:7px 8px;border-radius:8px;background:#2c303a;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.mainstat.good{color:#ffd36c;background:#3b321e;outline:1px solid #80672e}
+.substats{display:grid;gap:5px}
+.substat{display:grid;grid-template-columns:minmax(0,1fr) 60px 52px;gap:5px;align-items:center;padding:5px;border-radius:7px;background:#2b2e37}
+.substat.good{background:#3a321f}.substat.good select,.substat.good input{color:#ffd36c;border-color:#80672e}
+.substat.dup{outline:1px solid var(--red)}
+.substat select,.substat input{padding:6px 4px;font-size:11px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:#252833;border:1px solid var(--line);color:var(--muted);padding:5px 10px;border-radius:99px;font-size:12px;cursor:pointer;user-select:none}
+.chip.active{background:#493b1c;border-color:#92722e;color:#ffd36c;font-weight:700}
+.hidden-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.hide-item{display:flex;align-items:center;gap:6px;background:#242833;border:1px solid var(--line);padding:6px 8px;border-radius:8px;font-size:12px;cursor:pointer}
+.hide-item input{width:auto;accent-color:var(--gold)}
+.notice{background:#222b38;border:1px solid #354d68;padding:9px 10px;border-radius:10px;color:#c9d8eb;font-size:12px;line-height:1.5}
+.notice.sharp{background:#292238;border-color:#533e7a;color:#e0d0ff}
+hr.sep{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
+#imagePreview{max-width:100%;max-height:160px;border-radius:9px;display:none}
+.c-topcard{background:#181a22;border:1px solid var(--line);border-radius:15px;overflow:hidden}
+.c-banner{position:relative;height:175px;background:#12141c;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.c-banner img{width:100%;height:100%;object-fit:cover;object-position:center 22%}
+.c-banner-fallback{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;text-align:center}
+.c-banner-fallback b{font-size:26px;letter-spacing:.08em;text-shadow:0 2px 12px #000a}
+.c-rank-s{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;background:linear-gradient(135deg,#f6b93b,#e58e26);color:#111;font-weight:900;font-size:15px}
+.c-lv{background:#2a2e3b;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700;color:#d6dae5}
+.c-headinfo{padding:12px 14px;display:grid;gap:8px;background:#1c1e26;border-top:1px solid var(--line)}
+.c-str-badge{display:inline-flex;align-items:center;gap:5px;background:#13151b;border:1px solid #3c4252;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:800}
+.c-str-badge em{font-style:italic;color:#ffd36c;font-weight:900}
+.c-mindscapes{display:flex;gap:4px;align-items:center}
+.c-mnode{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;border:1px solid #444a5c;color:#5f667a;background:#161820}
+.c-mnode.on{border-color:#d8a63e;color:#ffd36c;background:#3a2f18}
+.c-gauge-box{background:#181a22;border:1px solid var(--line);border-radius:14px;padding:13px;display:grid;gap:10px}
+.g-row{display:grid;grid-template-columns:108px 1fr 22px;gap:10px;align-items:center}
+.g-name{font-size:13px;font-weight:700;color:#d8dce6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-track{position:relative;height:20px;background:#0f1015;border:1px solid #353a49;border-radius:99px;overflow:hidden;display:flex;align-items:center}
+.g-fill{height:100%;border-radius:99px;transition:width .25s}
+.g-fill.ok{background:linear-gradient(90deg,#d89614,#f5c242)}
+.g-fill.ing{background:linear-gradient(90deg,#1c64bd,#3995f5)}
+.g-val{position:relative;z-index:2;padding:0 10px;font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000e,0 0 2px #000;white-space:nowrap}
+.g-check{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;border:2px solid #464c5e;color:#464c5e}
+.g-check.ok{border-color:#4cd964;color:#4cd964;background:#15331e}
+.c-substats-mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-top:6px;border-top:1px solid #2c303d}
+.c-mini-item{background:#21242e;border-radius:8px;padding:6px 8px;display:flex;justify-content:space-between;font-size:12px;gap:4px}
+.c-discs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.c-disc{background:#16181f;border:1px solid #303442;border-radius:12px;padding:11px;display:grid;gap:8px;min-width:0}
+.c-disc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.c-disc-title{font-size:13px;font-weight:700;line-height:1.3;word-break:break-word}
+.c-disc-lv{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#d0d4df;margin-top:4px;font-weight:700}
+.c-rank-dot{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;font-size:10px;font-weight:900;color:#111;background:#f2a922}
+.c-rank-dot.A{background:#b480ff}
+.c-disc-emblem{width:42px;height:42px;border-radius:50%;border:2px solid #454a5c;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;flex-shrink:0;text-align:center;line-height:1.1}
+.c-disc-main{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;padding:4px 0 6px;border-bottom:1px solid #2b2f3c}
+.c-disc-main.good{color:#ffd36c}
+.c-disc-subs{display:grid;gap:5px}
+.c-disc-sub{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;color:#cfd4e0}
+.c-disc-sub.good{color:#f5c242;font-weight:700}
+.c-sub-left{display:flex;align-items:center;gap:5px;min-width:0}
+.c-sub-ico{width:15px;text-align:center;font-size:11px;opacity:.9}
+.c-plus-badge{padding:1px 5px;border-radius:4px;font-size:10px;font-weight:800;background:#3a3e4d;color:#e0e3ec}
+.c-disc-sub.good .c-plus-badge{background:#d99b26;color:#111}
+.modal-backdrop{position:fixed;inset:0;background:#080a0fdd;backdrop-filter:blur(6px);z-index:50;display:none;align-items:center;justify-content:center;padding:12px}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--panel);border:1px solid #485066;border-radius:16px;width:100%;max-width:680px;max-height:88vh;display:grid;grid-template-rows:auto auto 1fr auto;overflow:hidden}
+.modal-head{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.modal-tools{padding:10px 14px;border-bottom:1px solid var(--line);display:grid;gap:8px;background:#161820}
+.modal-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.modal-tab{padding:5px 10px;border-radius:99px;font-size:12px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer;white-space:nowrap}
+.modal-tab.active{background:#2d5a8e;border-color:#4b84c7;color:#fff;font-weight:700}
+.modal-body{padding:12px 14px;overflow-y:auto;display:grid;gap:8px;align-content:start}
+.pick-item{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;text-align:left;width:100%}
+.pick-item.selected{border-color:var(--gold);background:#2e281a}
+.modal-foot{padding:10px 14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:#161820}
+.custom-form{background:#181c26;border:1px solid #3c4d6b;border-radius:11px;padding:10px;display:grid;gap:8px}
+.card-preview-img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+@media(max-width:560px){
+  .statgrid,.grid,.grid3,.discs-in,.hidden-list,.c-substats-mini{grid-template-columns:1fr}
+  .c-discs{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.c-disc{padding:8px}.c-disc-emblem{width:34px;height:34px;font-size:9px}
+  .g-row{grid-template-columns:86px 1fr 20px;gap:7px}
+}
+@media(max-width:390px){.c-discs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="row between">
+      <div><h1>ZZZ Character Manager</h1><div class="sub">PWA・Gist同期・画像出力対応 (v7)</div></div>
+      <div class="row">
+        <span id="quickCloudBtns" style="display:none" class="row">
+          <button id="qCloudUp" class="sm primary" title="クラウドへ保存">☁↑</button>
+          <button id="qCloudDown" class="sm" title="クラウドから読込">☁↓</button>
+        </span>
+        <label class="switch-pill"><input type="checkbox" id="autoCalcToggle" checked><span>自動</span></label>
+        <label class="switch-pill combat"><input type="checkbox" id="combatModeToggle"><span>戦闘時</span></label>
+      </div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button id="inputTab" class="active" role="tab">✎ 育成入力</button>
+      <button id="confirmTab" role="tab">▤ 確認シート</button>
+    </div>
+  </div>
+</header>
+<main>
+<div id="inputScreen" style="display:grid;gap:12px">
+  <section class="panel">
+    <div class="row between"><h2>キャラクター・同期設定</h2><span class="tag good" id="headerBadge">エレン｜強攻・氷</span></div>
+    <div class="grid">
+      <div class="field"><label>育成キャラクター</label><div class="row nowrap"><select id="charSelect"></select><button id="renameChar" class="sm">✎</button><button id="deleteChar" class="sm danger">✕</button></div></div>
+      <div class="field"><label>追加 / 更新 / クラウド同期</label><div class="row nowrap"><button id="openCharPicker" class="sm primary" style="flex:1">🔍 S級追加</button><button id="openUpdateModal" class="sm goldbtn">🔄 更新</button><button id="openCloudModal" class="sm">☁ 同期</button></div></div>
+    </div>
+    <div class="grid3">
+      <div class="field"><label>特性</label><select id="roleSelect"></select></div>
+      <div class="field"><label>属性</label><select id="attrSelect"></select></div>
+      <div class="field"><label>所持 / ビルド</label><div class="row nowrap"><select id="owned"><option value="yes">所持</option><option value="no">未所持</option></select><select id="buildSelect"><option value="motif">ビルドA</option><option value="other">ビルドB</option></select></div></div>
+    </div>
+    <div class="grid3">
+      <div class="field"><label>凸数（心象映画）</label><select id="mindscapeSelect"><option value="0">0凸</option><option value="1">M1 (1凸)</option><option value="2">M2 (2凸)</option><option value="3">M3 (3凸)</option><option value="4">M4 (4凸)</option><option value="5">M5 (5凸)</option><option value="6">M6 (完凸)</option></select></div>
+      <div class="field"><label>ポテンシャル解放 (STR)</label><select id="strSelect"><option value="0">STR 0 / 6</option><option value="1">STR 1 / 6</option><option value="2">STR 2 / 6</option><option value="3">STR 3 / 6</option><option value="4">STR 4 / 6</option><option value="5">STR 5 / 6</option><option value="6">STR 6 / 6</option></select></div>
+      <div class="field"><label>確認シート用 キャラ画像</label><div class="row nowrap"><button id="pickCharImgBtn" class="sm" style="flex:1">🖼 画像登録</button><button id="urlCharImgBtn" class="sm">URL</button><button id="clearCharImgBtn" class="sm danger">✕</button><input type="file" id="charImgInput" accept="image/*" style="display:none"></div></div>
+    </div>
+    <div class="row between">
+      <div style="flex:1;min-width:170px">
+        <div class="row between xs"><span>目標達成：<b id="progressText">0 / 0</b></span><b id="progressPct">0%</b></div>
+        <div style="height:7px;background:#343846;border-radius:99px;overflow:hidden;margin-top:4px"><div id="progressBar" style="height:100%;width:0;background:var(--green)"></div></div>
+      </div>
+      <div class="row"><span class="tag good" id="totalValidHits">有効 0ヒット</span><button id="exportData" class="sm">⬇ 書出</button><button id="importDataBtn" class="sm">⬆ 読込</button><input type="file" id="importFile" accept=".json,application/json" style="display:none"></div>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="row between"><h2>装備・基礎ステータス</h2><button id="toggleBasePanel" class="sm">基礎ステ・凸/STR/バフ編集 ▾</button></div>
+    <div id="basePanel" class="equip-card" style="display:none">
+      <div class="row between"><b>基礎ステータス (Lv.60＋コアF)</b><button id="resetBasePreset" class="sm">プリセットに戻す</button></div>
+      <div id="baseStatInputs" class="grid3"></div><hr class="sep"><b>戦闘時バフ 手動補正</b><div id="customCombatBuffInputs" class="grid3"></div>
+    </div>
+    <div class="equip-card">
+      <div class="row between"><b>装備音動機（S級収録 / A級はカスタム登録）</b><span class="tag blue" id="wengineSummaryTag">未選択</span></div>
+      <div class="row nowrap">
+        <button id="openWenginePicker" class="picker-btn" style="flex:1"><div><div style="font-weight:700" id="wengineSelectedName">未選択</div><div class="xs" id="wengineSelectedSub">クリックしてS級検索・A級登録</div></div><span class="tag">変更 ▸</span></button>
+        <div class="field" style="width:92px;flex-shrink:0"><label>精錬</label><select id="wengineRefSelect"><option value="1">★1</option><option value="2">★2</option><option value="3">★3</option><option value="4">★4</option><option value="5">★5</option></select></div>
+      </div>
+      <div class="xs" id="wengineRefEffectText"></div>
+    </div>
+    <div class="equip-card">
+      <div class="row between"><b>発動中の凸・STR・セット効果</b><div class="row"><button id="quickSet4" class="sm goldbtn">4セット一括</button><button id="quickSet2" class="sm">2セット一括</button></div></div>
+      <div id="activeSetBadges" class="row"></div><div id="activeBuffSummary" class="xs" style="display:grid;gap:3px"></div>
+    </div>
+    <div id="sharpNoticeBox" class="notice sharp" style="display:none"></div>
+  </section>
+  <section class="panel">
+    <div class="row between"><div><h2 id="finalStatTitle">最終ステータス（開幕）</h2><div class="xs" id="calcModeDesc"></div></div><div class="row"><button id="applyRoleHide" class="sm primary">自動整理</button><button id="toggleHidePanel" class="sm">表示設定 ▾</button></div></div>
+    <div id="hidePanel" style="display:none"><div id="hideOptions" class="hidden-list"></div></div>
+    <div id="finalStats" class="statgrid"></div>
+  </section>
+  <section class="panel">
+    <div class="row between"><h2>ドライバディスク（6部位）</h2><span class="tag good" id="discHitsBadge">全部位 有効 0ヒット</span></div>
+    <div class="field"><label>スクリーンショット参照（確認用）</label><input type="file" id="imageInput" accept="image/*" capture="environment"></div>
+    <img id="imagePreview" alt="読み込み画像"><div id="discs" class="discs-in"></div>
+  </section>
+  <section class="panel">
+    <div class="row between"><h2>推奨ステータス設定</h2><button id="applyRoleRec" class="sm primary">特性・属性で推奨セット</button></div>
+    <div class="field"><label>4番 推奨メイン</label><div id="recMain4Chips" class="chips"></div></div>
+    <div class="field"><label>5番 推奨メイン</label><div id="recMain5Chips" class="chips"></div></div>
+    <div class="field"><label>6番 推奨メイン</label><div id="recMain6Chips" class="chips"></div></div>
+    <div class="field"><label>推奨サブステータス</label><div id="recSubChips" class="chips"></div></div>
+  </section>
+</div>
+<div id="confirmScreen" style="display:none;gap:12px">
+  <div class="row between">
+    <div class="row"><select id="confirmCharSwitch" style="width:auto;min-width:140px"></select><div class="seg"><button id="cBuildA" class="active">A</button><button id="cBuildB">B</button></div><span class="tag good" id="confirmHits">有効 0ヒット</span></div>
+    <div class="row"><span class="tag blue" id="confirmModeTag">開幕</span><button id="exportCardImgBtn" class="sm goldbtn">📷 画像保存</button></div>
+  </div>
+  <div class="c-topcard"><div class="c-banner" id="confirmBanner"></div><div class="c-headinfo"><div class="row between"><div class="row"><span class="c-rank-s">S</span><b style="font-size:18px" id="confirmCharName">エレン</b><span class="c-lv">Lv.60</span></div><span class="xs" id="confirmWepLine">音動機：未選択</span></div><div class="row between"><div class="row"><span class="tag blue" id="confirmAttrTag">氷</span><span class="tag" id="confirmRoleTag">強攻</span><span class="c-str-badge" id="confirmStrBadge"><em>STR</em> 0 / 6</span></div><div class="c-mindscapes" id="confirmMindscapes"></div></div></div></div>
+  <div class="c-gauge-box"><div class="row between"><b style="font-size:15px">ステータスの育成進捗</b><span class="xs">目標設定済みの必須項目</span></div><div id="confirmGauges" style="display:grid;gap:9px"></div><div id="confirmMiniStats" class="c-substats-mini"></div></div>
+  <div id="confirmDiscs" class="c-discs"></div>
+</div>
+</main>
+<div id="pickerModal" class="modal-backdrop" role="dialog" aria-modal="true"><div class="modal"><div class="modal-head"><b id="modalTitle">選択</b><button id="modalClose" class="sm">✕ 閉じる</button></div><div class="modal-tools" id="modalTools"><div class="row nowrap"><input id="modalSearch" placeholder="名前・ステータスで検索..."><button id="modalToggleCustom" class="sm primary">＋ 新規登録</button></div><div id="modalTabs" class="modal-tabs"></div><div id="modalCustomBox" class="custom-form" style="display:none"></div></div><div id="modalList" class="modal-body"></div><div class="modal-foot"><span class="xs" id="modalHint">クリックして選択</span><button id="modalClear" class="sm danger" style="display:none">選択解除</button></div></div></div>
+<script>
+(function setupPWA(){
+  try{
+    const c=document.createElement("canvas");c.width=c.height=512;const x=c.getContext("2d");
+    const g=x.createLinearGradient(0,0,512,512);g.addColorStop(0,"#1d2438");g.addColorStop(1,"#0e1017");
+    x.fillStyle=g;x.fillRect(0,0,512,512);
+    x.strokeStyle="#e8b84c";x.lineWidth=22;x.beginPath();x.arc(256,256,196,0,Math.PI*2);x.stroke();
+    x.fillStyle="#f5c242";x.font="900 175px system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText("ZZZ",256,242);
+    x.fillStyle="#9cc7ff";x.font="700 42px system-ui,sans-serif";x.fillText("MANAGER",256,356);
+    const iconUrl=c.toDataURL("image/png");
+    const al=document.createElement("link");al.rel="apple-touch-icon";al.href=iconUrl;document.head.appendChild(al);
+    const mf={name:"ZZZ Character Manager",short_name:"ZZZ Mgr",start_url:".",display:"standalone",background_color:"#101116",theme_color:"#12141e",icons:[{src:iconUrl,sizes:"512x512",type:"image/png"}]};
+    const ml=document.createElement("link");ml.rel="manifest";ml.href="data:application/manifest+json,"+encodeURIComponent(JSON.stringify(mf));document.head.appendChild(ml);
+  }catch(e){}
+})();
+
+const ROLES=["強攻","撃破","異常","支援","防護","命破","鋭御"];
+const ATTRS=["物理","炎","氷","電気","エーテル","風","流明"];
+const ATTR_COL={"物理":"#e8a838","炎":"#e85a4f","氷":"#4cc9f0","電気":"#4ea8de","エーテル":"#b565e8","風":"#43c58a","流明":"#f7d774"};
+const ATTR_DMG={"物理":"物理属性ダメージ","炎":"炎属性ダメージ","氷":"氷属性ダメージ","電気":"電気属性ダメージ","エーテル":"エーテル属性ダメージ","風":"風属性ダメージ","流明":"流明属性ダメージ"};
+const ALL_ATTR_DMG=Object.values(ATTR_DMG);
+const FINAL_STATS=["HP","攻撃力","防御力","衝撃力","会心率","会心ダメージ","暴傷ダメージ","異常マスタリー","異常掌握","貫通率","貫通値","エネルギー自動回復","透徹力","アドレナリン自動回復","シャープネス",...ALL_ATTR_DMG];
+const PCT_FINAL=new Set(["会心率","会心ダメージ","暴傷ダメージ","貫通率",...ALL_ATTR_DMG]);
+const DISC_MAIN_POOL=[["HP"],["攻撃力"],["防御力"],["HP%","攻撃力%","防御力%","会心率","会心ダメージ","異常マスタリー"],["HP%","攻撃力%","防御力%","貫通率",...ALL_ATTR_DMG],["HP%","攻撃力%","防御力%","異常掌握","衝撃力","エネルギー自動回復"]];
+const DISC_SUB_POOL=["HP","HP%","攻撃力","攻撃力%","防御力","防御力%","会心率","会心ダメージ","貫通値","異常マスタリー"];
+const SUB_ICO={"HP":"💧","HP%":"💧","攻撃力":"⚔","攻撃力%":"⚔","防御力":"🛡","防御力%":"🛡","会心率":"✦","会心ダメージ":"✦","貫通値":"➴","異常マスタリー":"✺"};
+const DISC_VAL={
+  S:{"HP":2200,"攻撃力":316,"防御力":184,"HP%":30,"攻撃力%":30,"防御力%":48,"会心率":24,"会心ダメージ":48,"異常マスタリー":92,"貫通率":24,"衝撃力":18,"異常掌握":30,"エネルギー自動回復":60,"物理属性ダメージ":30,"炎属性ダメージ":30,"氷属性ダメージ":30,"電気属性ダメージ":30,"エーテル属性ダメージ":30,"風属性ダメージ":30,"流明属性ダメージ":30},
+  A:{"HP":1468,"攻撃力":212,"防御力":124,"HP%":20,"攻撃力%":20,"防御力%":32,"会心率":16,"会心ダメージ":32,"異常マスタリー":60,"貫通率":16,"衝撃力":12,"異常掌握":20,"エネルギー自動回復":40,"物理属性ダメージ":20,"炎属性ダメージ":20,"氷属性ダメージ":20,"電気属性ダメージ":20,"エーテル属性ダメージ":20,"風属性ダメージ":20,"流明属性ダメージ":20}
+};
+const SUB_STEP_S={"HP":112,"HP%":3,"攻撃力":19,"攻撃力%":3,"防御力":15,"防御力%":4.8,"会心率":2.4,"会心ダメージ":4.8,"貫通値":9,"異常マスタリー":9};
+const SUB_TO_FINAL={"HP%":"HP","攻撃力%":"攻撃力","防御力%":"防御力"};
+const lin=(r,a,b)=>+(a+(b-a)*((r-1)/4)).toFixed(2);
+
+const CHARS_RAW=[
+  ["nekomata","猫又","強攻","物理",7560,910,587,92,19.4,50,97,96,0,1.2,0,0,{4:["M4:会心率+14%",{"会心率":14}],6:["M6:会心ダメ+54%",{"会心ダメージ":54}]},["STR:物理/回避強化",{}]],
+  ["soldier11","「11号」","強攻","炎",7673,888,606,93,19.4,50,94,93,0,1.2,0,0,{2:["M2:与ダメ+36%"],6:["M6:炎耐性無視+25%"]},["STR2-6:会心ダメ+(STR×8%)",{2:["STR2:+16%",{"会心ダメージ":16}],3:["STR3:+24%",{"会心ダメージ":24}],4:["STR4:+32%",{"会心ダメージ":32}],5:["STR5:+40%",{"会心ダメージ":40}],6:["STR6:+48%",{"会心ダメージ":48}]}]],
+  ["koleda","クレタ","撃破","炎",8127,736,594,134,5,50,93,90,0,1.2,0,0,{1:["M1:ブレイク+15%"]},["STR:強化特殊/衝撃強化",{}]],
+  ["lycaon","ライカン","撃破","氷",8416,728,606,137,5,50,91,90,0,1.2,0,0,{1:["M1:ブレイク+12%"]},["STR:ブレイク弱体/氷強化",{}]],
+  ["grace","グレース","異常","電気",7482,825,600,86,5,50,115,152,0,1.2,0,0,{2:["M2:電気耐性-8.5%"]},["STR:感電/手榴弾強化",{}]],
+  ["rina","リナ","支援","電気",8609,717,600,83,5,50,93,92,14.4,1.2,0,0,{1:["M1:貫通バフ130%化"]},["STR:支援/電気強化",{}]],
+  ["ellen","エレン","強攻","氷",7673,938,606,93,19.4,50,94,93,0,1.2,0,0,{1:["M1:会心率+12%",{"会心率":12}],2:["M2:会心ダメ+60%",{"会心ダメージ":60}],6:["M6:貫通率+20%",{"貫通率":20}]},["STR:急凍/氷刃連携強化",{}]],
+  ["zhuyuan","朱鳶","強攻","エーテル",7482,919,600,90,5,78.8,93,92,0,1.2,0,["追加:会心率+30%",{"会心率":30}],{4:["M4:エーテル耐性無視+25%"]},0],
+  ["qingyi","青衣","撃破","電気",8250,758,612,136,5,50,93,94,0,1.2,0,0,{6:["M6:会心ダメ+100%",{"会心ダメージ":100}]},0],
+  ["jane","ジェーン・ドゥ","異常","物理",7788,880,606,86,5,50,124,150,0,1.2,0,0,{6:["M6:率+20%/ダメ+40%",{"会心率":20,"会心ダメージ":40}]},["STR:強撃/熱狂強化",{}]],
+  ["caesar","シーザー","防護","物理",9526,711,753,129,5,50,90,87,0,1.2,0,0,{1:["M1:耐性-15%"]},0],
+  ["burnice","バーニス","異常","炎",7368,863,600,83,5,50,118,156,0,1.56,0,0,{2:["M2:貫通率+20%",{"貫通率":20}]},["STR:余燼/異常蓄積強化",{}]],
+  ["yanagi","月城柳","異常","電気",7788,872,612,86,5,50,112,150,0,1.2,0,0,{1:["M1:マスタリー+80Pt",{"異常マスタリー":80}]},0],
+  ["lighter","ライト","撃破","炎",8253,797,612,137,5,50,90,91,0,1.2,0,0,{1:["M1:氷炎耐性-10%"]},0],
+  ["miyabi","星見雅","異常","氷",7673,880,606,86,19.4,50,116,118,0,1.2,0,0,{2:["M2:会心率+15%",{"会心率":15}]},0],
+  ["harumasa","浅羽悠真","強攻","電気",7405,915,600,90,19.4,50,90,92,0,1.2,0,["コア:ダッシュ率+25%",{"会心率":25}],{},0],
+  ["astra","アストラ・ヤオ","支援","エーテル",8609,715,600,83,5,50,92,93,0,1.56,0,0,{1:["M1:全耐性-18%"]},0],
+  ["evelyn","イヴリン","強攻","炎",7673,929,612,93,19.4,50,94,93,0,1.2,0,["コア:纏繞率+25%",{"会心率":25}],{2:["M2:攻撃力+15%",{"攻撃力%":15}]},0],
+  ["sanby","0号・アンビー","強攻","電気",7673,930,606,93,19.4,50,93,93,0,1.2,0,["コア:銀星率+10%",{"会心率":10}],{2:["M2:会心率+12%",{"会心率":12}]},["STR:追加攻撃強化",{}]],
+  ["trigger","「トリガー」","撃破","電気",8250,758,600,125,19.4,50,93,92,0,1.2,0,0,{2:["M2:会心ダメ+24%",{"会心ダメージ":24}]},0],
+  ["vivian","ビビアン","異常","エーテル",7673,880,606,86,5,50,116,154,0,1.2,0,0,{1:["M1:異常与ダメ+16%"]},["STR:落花/エーテル蓄積強化",{}]],
+  ["hugo","ヒューゴ","強攻","氷",7673,920,606,93,19.4,50,94,93,0,1.2,0,["コア:率+12%/ダメ+25%",{"会心率":12,"会心ダメージ":25}],{1:["M1:率+12%/ダメ+30%",{"会心率":12,"会心ダメージ":30}]},0],
+  ["yixuan","儀玄","命破","エーテル",7953,947,441,93,19.4,50,92,90,0,0,"sheer",0,{1:["M1:会心率+10%",{"会心率":10}]},0],
+  ["jufufu","橘福福","撃破","炎",8250,765,597,136,5,50,96,93,0,1.2,0,["コア:味方会心ダメ+50%",{"会心ダメージ":50}],{1:["M1:会心率+12%",{"会心率":12}],2:["M2:会心ダメ+22%",{"会心ダメージ":22}]},["STR:虎炉/ブレイク強化",{}]],
+  ["yuzuha","浮波柚葉","支援","物理",8829,758,612,83,5,50,93,88,0,1.56,0,0,{1:["M1:異常与ダメ+10%"]},0],
+  ["seed","「シード」","強攻","電気",7673,920,606,93,5,78.8,94,93,0,1.2,0,0,{1:["M1:会心ダメ+30%",{"会心ダメージ":30}],6:["M6:会心ダメ+50%",{"会心ダメージ":50}]},0],
+  ["orphie","オルペウス＆「鬼火」","強攻","炎",7673,910,606,93,5,50,94,93,0,1.56,0,["コア:追加率+25%",{"会心率":25}],{},0],
+  ["lucia","リュシア","支援","エーテル",8477,758,594,83,5,50,95,96,0,1.56,0,0,{1:["M1:耐性無視+18%"]},0],
+  ["yidhari","イドリー","命破","氷",8497,863,448,95,19.4,50,90,87,0,0,"sheer",["コア:会心ダメ+30%",{"会心ダメージ":30}],{2:["M2:会心ダメ+40%",{"会心ダメージ":40}]},0],
+  ["dialyn","ダイアリン","撃破","物理",8250,758,612,128,19.4,50,93,94,0,1.2,0,0,{2:["M2:ブレイク弱体+20%"]},0],
+  ["zhao","照（ザオ）","防護","氷",9117,765,701,93,5,50,96,93,0,1.2,0,0,{1:["M1:耐性無視付与"]},0],
+  ["yeshunguang","葉瞬光","強攻","物理",7673,945,606,93,19.4,50,94,93,0,1.2,0,["コア:澄心境率+30%",{"会心率":30}],{1:["M1:会心率+12%",{"会心率":12}]},0],
+  ["sunna","千夏","支援","物理",8477,750,600,98,5,50,95,96,0,1.56,0,0,{1:["M1:防御-15%"]},0],
+  ["aria","アリア","異常","エーテル",7673,880,606,86,5,50,116,154,0,1.2,0,0,{1:["M1:蓄積効率+25%"]},0],
+  ["nangongyu","南宮羽","撃破","エーテル",8373,746,622,120,5,50,93,90,0,1.2,0,0,{2:["M2:マスタリー+60Pt",{"異常マスタリー":60}]},0],
+  ["cissia","シーシィア","強攻","電気",7673,915,606,93,19.4,50,94,93,0,1.2,0,0,{2:["M2:電気ダメ+25%",{"電気属性ダメージ":25}]},0],
+  ["promeia","プロメイア","異常","氷",7673,880,606,86,5,50,116,154,0,1.2,0,0,{2:["M2:氷耐性無視+18%"]},0],
+  ["pyrrhus","ピュロイス","強攻","エーテル",7673,924,612,94,19.4,50,94,93,0,1.2,0,0,{2:["M2:会心ダメ+30%",{"会心ダメージ":30}]},0],
+  ["velina","ヴェリナ・エガード","異常","風",7788,895,606,86,5,50,118,156,0,1.56,0,0,{1:["M1:風化与ダメ+20%"]},0],
+  ["norma","ノルムー・ホローウェル","撃破","炎",8250,760,612,136,5,50,93,92,0,1.2,0,0,{1:["M1:連携ダメ+25%"]},0],
+  ["remiel","レミエール・ダン","異常","流明",7788,930,606,86,5,50,122,158,0,1.2,0,0,{1:["M1:マスタリー+50Pt",{"異常マスタリー":50}]},0],
+  ["claret","クラレッタ・フリンツ","鋭御","電気",5651,0,531,93,19.4,50,90,90,0,0,"sharp",["コア:会心率+30%",{"会心率":30}],{2:["M2:暴傷ダメ+25%",{"暴傷ダメージ":25}],6:["M6:暴傷ダメ+35%",{"暴傷ダメージ":35}]},0],
+  ["roxy","ロクシー・イフリータ・プライス","撃破","風",8350,745,612,135,19.4,50,93,92,0,1.2,0,0,{1:["M1:暴傷+20%/会心ダメ+20%",{"暴傷ダメージ":20,"会心ダメージ":20}]},0],
+  ["severian","セヴェリアン・ローウェル","強攻","風",7673,935,612,93,19.4,50,94,93,0,1.2,0,0,{2:["M2:会心ダメ+30%",{"会心ダメージ":30}]},0],
+  ["sunbringer","サンブリンガー","鋭御","炎",5736,0,540,93,19.4,50,90,90,0,0,"sharp",["コア:会心率+40%",{"会心率":40}],{2:["M2:暴傷ダメ+30%",{"暴傷ダメージ":30}],6:["M6:暴傷ダメ+40%",{"暴傷ダメージ":40}]},0],
+  ["robin","ロビン","防護","エーテル",8900,710,660,95,5,50,92,92,0,1.56,0,0,{1:["M1:防御無視+15%"]},0]
+];
+const BUILTIN_CHARS=CHARS_RAW.map(c=>({
+  id:c[0],name:c[1],role:c[2],attr:c[3],hp:c[4],atk:c[5],def:c[6],impact:c[7],cr:c[8],cd:c[9],am:c[10],ap:c[11],penRatio:c[12],er:c[13],
+  hpToSheer:c[14]==="sheer"?0.1:0,cdToCr:c[14]==="sharp"?0.35:0,
+  selfCombat:c[15]?{label:c[15][0],stats:c[15][1]}:null,
+  mEffects:c[16]?Object.fromEntries(Object.entries(c[16]).map(([k,v])=>[k,{label:v[0],stats:v[1]||{}}])):{},
+  strInfo:c[17]?{desc:c[17][0],levels:c[17][1]||{}}:null
+}));
+
+const WENGINES_RAW=[
+  ["steel_cushion","鋼の肉球","S","強攻",684,"会心率",24,"猫又",[["物理属性ダメージ",20,32]]],
+  ["brimstone","ブリムストーン","S","強攻",684,"攻撃力%",30,"「11号」",[["攻撃力%",28,48]]],
+  ["deep_sea_visitor","ディープシー・ビジター","S","強攻",713,"会心率",24,"エレン",[["氷属性ダメージ",25,40],["会心率",20,32]]],
+  ["riot_suppressor","サプレッサーⅥ型","S","強攻",713,"会心ダメージ",48,"朱鳶",[["会心率",15,24]]],
+  ["zanshin_herb","残心の青籠","S","強攻",713,"会心ダメージ",48,"浅羽悠真",[["会心率",20,32]]],
+  ["heartstring_nocturne","心弦のノクターン","S","強攻",713,"会心率",24,"イヴリン",[["会心ダメージ",50,80]]],
+  ["severed_innocence","純然たる犠牲","S","強攻",713,"会心ダメージ",48,"0号・アンビー",[["会心ダメージ",60,96],["電気属性ダメージ",20,32]]],
+  ["myriad_eclipse","千面の落日","S","強攻",713,"会心率",24,"ヒューゴ",[["会心ダメージ",45,72]]],
+  ["cordis_germina","駆動する種","S","強攻",713,"会心率",24,"「シード」",[["会心率",15,23],["電気属性ダメージ",25,40]]],
+  ["bellicose_blaze","憤怒の銃騒","S","強攻",713,"エネルギー自動回復",60,"オルペウス",[["会心率",20,32]]],
+  ["cloudcleave_radiance","孤光彩雲","S","強攻",743,"会心ダメージ",48,"葉瞬光",[["会心ダメージ",25,40]]],
+  ["serpentine_seeker","影を追う白き牙","S","強攻",713,"エネルギー自動回復",60,"シーシィア",[["会心率",25,40]]],
+  ["solar_husk","太陽の抜け殻","S","強攻",713,"攻撃力%",30,"ピュロイス",[["会心率",20,32]]],
+  ["glory_knighthood","栄光の騎士道","S","強攻",713,"会心ダメージ",48,"シグリッド",[["会心ダメージ",64,102.4]]],
+  ["prison_of_sin","罪捕らえる牢獄","S","強攻",713,"会心率",24,"セヴェリアン",[["会心率",20,32],["攻撃力%",10,16]]],
+  ["hellfire_gears","燃獄ギア","S","撃破",684,"衝撃力",18,"クレタ",[["衝撃力",20,40]]],
+  ["restrained","拘縛されし者","S","撃破",684,"衝撃力",18,"ライカン",[]],
+  ["ice_jade_teapot","玉壺青氷","S","撃破",713,"衝撃力",18,"青衣",[["衝撃力",21,42]]],
+  ["blazing_laurel","炎心の桂冠","S","撃破",713,"衝撃力",18,"ライト",[["衝撃力",25,40]]],
+  ["spectral_gaze","奪魂の瞑目","S","撃破",713,"会心率",24,"「トリガー」",[["衝撃力",20,32]]],
+  ["roaring_furnace","招福の虎炉","S","撃破",713,"攻撃力%",30,"橘福福",[]],
+  ["yesterday_calls","昨夜からの着信","S","撃破",713,"会心率",24,"ダイアリン",[["会心ダメージ",30,48]]],
+  ["neon_fantasies","妄想ディスコテック","S","撃破",713,"異常掌握",30,"南宮羽",[["異常マスタリー",150,241]]],
+  ["aces_buddy","エースのオトモ","S","撃破",713,"会心率",24,"ノルムー",[]],
+  ["scarlet_coffin","緋月の銀棺","S","撃破",713,"エネルギー自動回復",60,"ロクシー",[["会心率",24,38.4]]],
+  ["fusion_compiler","複合コンパイラ","S","異常",684,"貫通率",24,"グレース",[["攻撃力%",12,24],["異常マスタリー",75,150]]],
+  ["sharpened_stinger","磨き抜かれた切っ先","S","異常",713,"異常マスタリー",90,"ジェーン・ドゥ",[["物理属性ダメージ",36,72]]],
+  ["flamemaker_shaker","バーニング・シェイカー","S","異常",713,"攻撃力%",30,"バーニス",[["異常マスタリー",50,80]]],
+  ["timeweaver","刻流の賢者","S","異常",713,"攻撃力%",30,"月城柳",[["異常マスタリー",75,115]]],
+  ["hailstorm_shrine","あられ落つ星殿","S","異常",743,"会心率",24,"星見雅",[["会心ダメージ",50,80],["氷属性ダメージ",40,64]]],
+  ["flight_of_fancy","鳥は夢へと羽ばたいて","S","異常",713,"異常マスタリー",90,"ビビアン",[["異常マスタリー",120,192]]],
+  ["practiced_perfection","十面百錬の星","S","異常",713,"攻撃力%",30,"アリス",[["物理属性ダメージ",40,64]]],
+  ["angel_in_shell","殻の中の魂","S","異常",713,"異常掌握",30,"アリア",[["異常マスタリー",90,144]]],
+  ["frost_crescent","フロスト・クレセント","S","異常",713,"異常掌握",30,"プロメイア",[["氷属性ダメージ",40,64]]],
+  ["brocade_heart","金襴の心","S","異常",713,"エネルギー自動回復",60,"ヴェリナ",[["異常マスタリー",70,110]]],
+  ["awakened_wing_hymn","目覚めし翼の聖歌","S","異常",743,"攻撃力%",36,"レミエール",[["異常マスタリー",96,135]]],
+  ["wings_of_rebirth","転生の炎翼","S","異常",713,"異常掌握",30,"フィオニー",[["異常マスタリー",90,126],["炎属性ダメージ",40,64]]],
+  ["weeping_cradle","啜り泣くゆりかご","S","支援",684,"貫通率",24,"リナ",[]],
+  ["elegant_vanity","優美のヴァニティ","S","支援",713,"攻撃力%",30,"アストラ",[]],
+  ["metanukimorphosis","狸の七変化","S","支援",713,"エネルギー自動回復",60,"浮波柚葉",[["異常マスタリー",60,96]]],
+  ["dreamlit_hearth","炉で歌い上げられる夢","S","支援",713,"HP%",30,"リュシア",[["HP%",15,24]]],
+  ["thoughtbop","想いが織りなす歌","S","支援",713,"エネルギー自動回復",60,"千夏",[["攻撃力%",10,16]]],
+  ["tusks_of_fury","猛進するキバ","S","防護",713,"衝撃力",18,"シーザー",[]],
+  ["half_sugar_bunny","甘さ控えめ雪うさぎ","S","防護",713,"HP%",30,"照（ザオ）",[["HP%",10,16],["攻撃力%",10,16]]],
+  ["streamlined_stars","流麗なる星々の歌","S","防護",713,"HP%",30,"ロビン",[["暴傷ダメージ",15,24]]],
+  ["qingming_birdcage","青溟の鳥籠","S","命破",743,"HP%",30,"儀玄",[["会心率",20,32],["エーテル属性ダメージ",16,25.6]]],
+  ["krakens_cradle","セイレーンクレードル","S","命破",713,"HP%",30,"イドリー",[["会心率",20,32]]],
+  ["wrathful_vajra","金剛不壊怒髪衝冠","S","命破",713,"HP%",30,"盤岳",[["会心率",20,32]]],
+  ["starlight_visor","スターライトバイザー","S","命破",713,"HP%",30,"スターライトビリー",[["会心率",20,32]]],
+  ["crimson_thirst","深紅の渇望","S","鋭御",431,"防御力%",48,"クラレッタ",[["会心率",25,35],["電気属性ダメージ",15,25]],1],
+  ["phantom_black_flame","夢幻の黒炎","S","鋭御",446,"防御力%",48,"サンブリンガー",[["会心率",20,28],["炎属性ダメージ",20,32]],1]
+];
+const BUILTIN_WENGINES=WENGINES_RAW.map(w=>({id:w[0],name:w[1],rank:w[2],role:w[3],isDefBase:!!w[9],baseATK:w[9]?0:w[4],baseDEF:w[9]?w[4]:0,advStat:w[5],advVal:w[6],motif:w[7],refList:w[8]||[]}));
+
+const DISCS_RAW=[
+  ["woodpecker","ウッドペッカー・エレクトロ","会心・火力","会心率",8,"#188a55","OXO",{"攻撃力%":18},"会心時 攻撃+9%×3"],
+  ["branch_blade","折枝の刀歌","会心・火力","会心ダメージ",16,"#2378b5","刀歌",{"会心ダメージ":30,"会心率":12},"会心ダメ+30%・凍結率+12%"],
+  ["shadow_harmony","シャドウハーモニー","会心・火力","",0,"#6a4ca8","影",{"攻撃力%":12,"会心率":12},"追加/ダッシュ 攻+12%/率+12%"],
+  ["dawn_bloom","暁に咲く花","会心・火力","",0,"#d66a8c","暁",{},"通常与ダメ+35%"],
+  ["puffer_electro","パファー・エレクトロ","会心・火力","貫通率",8,"#4b7ca8","河豚",{"攻撃力%":15},"終結後 攻撃+15%"],
+  ["hormone_punk","ホルモン・パンク","攻撃・HP・防御","攻撃力%",10,"#b54949","HP",{"攻撃力%":25},"接敵/出場 攻撃+25%"],
+  ["astral_voice","静寂のアストラ","攻撃・HP・防御","攻撃力%",10,"#9955cc","星",{},"支援与ダメ+8%×3"],
+  ["yunkui_tales","雲嶽は我に似たり","攻撃・HP・防御","HP%",10,"#369c8e","雲嶽",{"会心率":12},"会心率+12%・透徹+10%"],
+  ["bunny_wonderland","雪うさぎワンダーランド","攻撃・HP・防御","HP%",10,"#5da6d6","雪兎",{},"味方与ダメ+6%×3"],
+  ["soul_rock","ソウル・ロック","攻撃・HP・防御","防御力%",16,"#a86d32","岩",{},"被弾ダメ軽減40%"],
+  ["thorned_rose","棘まとう薔薇","鋭御・防御","防御力%",16,"#9e3154","薔薇",{"会心率":16},"開幕防御1800↑で率+16%"],
+  ["monument_of_stars","星の碑","鋭御・防御","防御力%",16,"#c4532b","星碑",{"会心率":12},"会心率+12%・炎鋭撃防御無視"],
+  ["freedom_blues","フリーダム・ブルース","異常","異常マスタリー",30,"#2f6cb5","FB",{},"蓄積耐性-20%"],
+  ["chaos_jazz","ケイオス・ジャズ","異常","異常マスタリー",30,"#8a45b0","CJ",{},"炎電+15%・控えスキル+20%"],
+  ["fate_wings","契る翼の運命","異常","異常マスタリー",30,"#bfa137","翼",{"異常マスタリー":50},"異常マスタリー+50Pt"],
+  ["phaethon_melody","「パエトーン」の歌","異常","異常掌握",8,"#3d889c","PHT",{"異常マスタリー":45},"異常マスタリー+45Pt"],
+  ["polar_metal","極地のヘヴィメタル","属性","氷属性ダメージ",10,"#39a2cc","極地",{},"通常/ダッシュ+20%"],
+  ["inferno_metal","炎獄のヘヴィメタル","属性","炎属性ダメージ",10,"#cc4a31","炎獄",{"会心率":28},"熱傷敵へ会心率+28%"],
+  ["thunder_metal","霹靂のヘヴィメタル","属性","電気属性ダメージ",10,"#3d78c9","霹靂",{"攻撃力%":28},"感電敵時攻撃力+28%"],
+  ["fanged_metal","獣牙のヘヴィメタル","属性","物理属性ダメージ",10,"#b57e2b","獣牙",{},"強撃時与ダメ+35%"],
+  ["chaotic_metal","混沌のヘヴィメタル","属性","エーテル属性ダメージ",10,"#7e3fb8","混沌",{"会心ダメージ":20},"会心ダメ+20%"],
+  ["shining_aria","流光のアリア","属性","エーテル属性ダメージ",10,"#a052c4","流光",{"異常マスタリー":36},"マスタリー+36Pt"],
+  ["dawn_journey","夜明けの紀行","属性","エーテル属性ダメージ",10,"#6c4eb8","夜明",{"会心ダメージ":30,"攻撃力%":10},"会心ダメ+30%・攻撃+10%"],
+  ["pure_song","純白の行歌","属性","物理属性ダメージ",10,"#7b8ea8","純白",{"会心率":20,"攻撃力%":10},"会心率+20%・攻撃+10%"],
+  ["wuthering_salon","風鳴りのサロン","属性","風属性ダメージ",10,"#2f9e6b","風鳴",{"異常マスタリー":50},"異常マスタリー+50Pt"],
+  ["notes_chained","獄中の手記","属性","氷属性ダメージ",10,"#3b739c","手記",{"異常マスタリー":48},"異常マスタリー+48Pt"],
+  ["shockstar_disco","ショックスター・ディスコ","支援・撃破","衝撃力",6,"#b88825","SS",{},"ブレイク+20%"],
+  ["swing_jazz","スイング・ジャズ","支援・撃破","エネルギー自動回復",20,"#3f8271","SJ",{},"全体与ダメ+15%"],
+  ["moonlight_lullaby","月光騎士の讃歌","支援・撃破","エネルギー自動回復",20,"#5b6eb8","月光",{},"全体与ダメ+18%"],
+  ["crimson_nocturne","赤き翼の夜想曲","支援・撃破","エネルギー自動回復",20,"#9e2d3f","赤翼",{"会心ダメージ":30},"会心ダメ+30%・味方鋭撃+8%"],
+  ["king_summit","大山を統べる者","支援・撃破","",0,"#8c6c47","大山",{"会心ダメージ":30},"味方会心ダメ+30%"],
+  ["proto_punk","プロト・パンク","支援・撃破","",0,"#636d7d","PP",{},"全体与ダメ+15%"]
+];
+const BUILTIN_DISC_SETS=DISCS_RAW.map(d=>({id:d[0],name:d[1],cat:d[2],stat:d[3],val:d[4],col:d[5],logo:d[6],set4Stats:d[7]||{},set4Desc:d[8]||""}));
+
+function getRolePreset(role,attr){
+  const my=ATTR_DMG[attr]||"氷属性ダメージ",ot=ALL_ATTR_DMG.filter(s=>s!==my);
+  const p={
+    "強攻":{hide:["防御力","暴傷ダメージ","異常マスタリー","異常掌握","透徹力","アドレナリン自動回復","シャープネス","衝撃力",...ot],m4:["会心率","会心ダメージ"],m5:[my,"貫通率","攻撃力%"],m6:["攻撃力%"],sub:["会心率","会心ダメージ","攻撃力%"]},
+    "撃破":{hide:["防御力","暴傷ダメージ","異常マスタリー","異常掌握","透徹力","アドレナリン自動回復","シャープネス",...ot],m4:["会心率","会心ダメージ","攻撃力%"],m5:[my,"攻撃力%","貫通率"],m6:["衝撃力","エネルギー自動回復"],sub:["会心率","会心ダメージ","攻撃力%"]},
+    "異常":{hide:["防御力","暴傷ダメージ","透徹力","アドレナリン自動回復","シャープネス","衝撃力",...ot],m4:["異常マスタリー"],m5:[my,"攻撃力%","貫通率"],m6:["異常掌握","攻撃力%"],sub:["異常マスタリー","攻撃力%"]},
+    "支援":{hide:["暴傷ダメージ","透徹力","アドレナリン自動回復","シャープネス","衝撃力",...ot],m4:["攻撃力%","HP%","会心率"],m5:["攻撃力%","貫通率",my],m6:["エネルギー自動回復","攻撃力%"],sub:["攻撃力%","会心率","会心ダメージ"]},
+    "防護":{hide:["暴傷ダメージ","異常マスタリー","異常掌握","透徹力","アドレナリン自動回復","シャープネス",...ot],m4:["防御力%","HP%","会心率"],m5:["防御力%","HP%",my],m6:["エネルギー自動回復","衝撃力","HP%","防御力%"],sub:["HP%","防御力%","会心率"]},
+    "命破":{hide:["防御力","暴傷ダメージ","貫通率","貫通値","異常マスタリー","異常掌握","衝撃力","エネルギー自動回復","シャープネス",...ot],m4:["会心率","会心ダメージ","HP%"],m5:[my,"HP%"],m6:["HP%"],sub:["会心率","会心ダメージ","HP%"]},
+    "鋭御":{hide:["攻撃力","異常マスタリー","異常掌握","エネルギー自動回復","透徹力","アドレナリン自動回復",...ot],m4:["会心率"],m5:[my,"貫通率","防御力%"],m6:["防御力%"],sub:["会心率","防御力%","会心ダメージ"]}
+  };
+  return p[role]||p["強攻"];
+}
+const safeGet=(k,fb)=>{try{const r=localStorage.getItem(k);return r?JSON.parse(r):fb;}catch(e){return fb;}};
+let chars=safeGet("zzz7_chars",null),store=safeGet("zzz7_data",null),profiles=safeGet("zzz7_profiles",null);
+let customChars=safeGet("zzz7_cc",[]),customWengines=safeGet("zzz7_cw",[]),customDiscSets=safeGet("zzz7_cd",[]);
+let syncUrl=localStorage.getItem("zzz7_sync_url")||"";
+let gistCfg=safeGet("zzz7_gist_cfg",{token:"",gistId:"",autoLoad:false,lastSync:""});
+
+const findBuiltinChar=n=>[...BUILTIN_CHARS,...customChars].find(c=>c.name===n);
+const allWengines=()=>[...BUILTIN_WENGINES,...customWengines];
+const allDiscSets=()=>[...BUILTIN_DISC_SETS,...customDiscSets];
+const findWengine=id=>allWengines().find(w=>w.id===id);
+const findDiscSet=id=>allDiscSets().find(s=>s.id===id);
+
+function makeBase(name,role="強攻"){
+  const c=findBuiltinChar(name);
+  if(c)return{hp:c.hp,atk:c.atk,def:c.def,impact:c.impact,cr:c.cr,cd:c.cd,am:c.am,ap:c.ap,penRatio:c.penRatio||0,er:c.er,hpToSheer:c.hpToSheer||(role==="命破"?0.1:0),cdToCr:c.cdToCr||(role==="鋭御"?0.35:0),critSharp:role==="鋭御"?150:0};
+  return{hp:role==="鋭御"?5700:7600,atk:role==="鋭御"?0:880,def:role==="鋭御"?535:600,impact:92,cr:5,cd:50,am:93,ap:92,penRatio:0,er:(role==="命破"||role==="鋭御")?0:1.2,hpToSheer:role==="命破"?0.1:0,cdToCr:role==="鋭御"?0.35:0,critSharp:role==="鋭御"?150:0};
+}
+
+(function migrate(){
+  if(chars&&store&&profiles)return;
+  const oc=safeGet("zzz6_chars",null)||safeGet("zzz5_chars",null)||safeGet("zzz4_chars",null);
+  const os=safeGet("zzz6_data",null)||safeGet("zzz5_data",null)||safeGet("zzz4_data",null);
+  const op=safeGet("zzz6_profiles",null)||safeGet("zzz5_profiles",null)||safeGet("zzz4_profiles",null);
+  customChars=safeGet("zzz6_cc",safeGet("zzz5_custom_chars",[]));
+  customWengines=safeGet("zzz6_cw",safeGet("zzz5_custom_wengines",[]));
+  customDiscSets=safeGet("zzz6_cd",safeGet("zzz5_custom_discsets",[]));
+  if(!syncUrl)syncUrl=localStorage.getItem("zzz6_sync_url")||"";
+  chars=oc||["エレン","朱鳶","星見雅","儀玄","サンブリンガー"];
+  profiles={};store={};
+  chars.forEach(c=>{
+    const bc=findBuiltinChar(c),old=op&&op[c],role=(old&&old.role)||(bc&&bc.role)||"強攻",attr=(old&&old.attr)||(bc&&bc.attr)||"物理";
+    profiles[c]={role,attr,mindscape:(old&&Number(old.mindscape))||0,strLv:(old&&Number(old.strLv))||0,img:(old&&old.img)||"",base:old&&old.base?{...makeBase(c,role),...old.base}:makeBase(c,role),customBuffs:(old&&old.customBuffs)||{}};
+  });
+  if(os)Object.keys(os).forEach(key=>{
+    const o=os[key],cn=key.split("::")[0],p=profiles[cn]||{role:"強攻",attr:"物理"},pr=getRolePreset(p.role,p.attr),subs=Array.isArray(o.subs)?o.subs:[];
+    store[key]={
+      owned:o.owned||"yes",autoCalc:typeof o.autoCalc==="boolean"?o.autoCalc:true,combatMode:!!o.combatMode,
+      wengineId:o.wengineId&&findWengine(o.wengineId)?o.wengineId:"",wengineRef:Number(o.wengineRef)||1,
+      discRanks:o.discRanks||Array(6).fill("S"),discSets:o.discSets||Array(6).fill(""),
+      targets:o.targets||{},current:o.current||{},hidden:Array.isArray(o.hidden)?o.hidden:[...pr.hide],
+      main:["HP","攻撃力","防御力",...(Array.isArray(o.main)?o.main.slice(3,6):["","",""])],
+      subs:Array.from({length:6},(_,i)=>Array.from({length:4},(_,j)=>{const sv=(subs[i]&&subs[i][j])||{};return{name:DISC_SUB_POOL.includes(sv.name)?sv.name:"",value:sv.value||"",plus:Number(sv.plus)||0};})),
+      recMain4:o.recMain4||[...pr.m4],recMain5:o.recMain5||[...pr.m5],recMain6:o.recMain6||[...pr.m6],recSub:o.recSub||[...pr.sub]
+    };
+  });
+})();
+
+let selected=chars[0]||"エレン",build="motif";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const parseNum=v=>{const m=String(v??"").replace(/,/g,"").match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):NaN;};
+const fmtDiff=n=>{const r=Math.round(n*100)/100;return Number.isInteger(r)?String(r):String(r);};
+
+function profile(c=selected){
+  if(!profiles[c]){const bc=findBuiltinChar(c),role=bc?bc.role:"強攻",attr=bc?bc.attr:"物理";profiles[c]={role,attr,mindscape:0,strLv:0,img:"",base:makeBase(c,role),customBuffs:{}};}
+  const p=profiles[c];if(!p.base)p.base=makeBase(c,p.role);if(typeof p.mindscape!=="number")p.mindscape=0;if(typeof p.strLv!=="number")p.strLv=0;if(!p.customBuffs)p.customBuffs={};return p;
+}
+const k=()=>selected+"::"+build;
+function data(){
+  if(!store[k()]){
+    const p=profile(),pr=getRolePreset(p.role,p.attr);
+    const mw=build==="motif"?allWengines().find(w=>w.motif&&(w.motif===selected||selected.includes(w.motif)||w.motif.includes(selected.split("・")[0]))):null;
+    store[k()]={owned:"yes",autoCalc:true,combatMode:false,wengineId:mw?mw.id:"",wengineRef:1,discRanks:Array(6).fill("S"),discSets:Array(6).fill(""),targets:{},current:{},hidden:[...pr.hide],main:["HP","攻撃力","防御力","","",""],subs:Array.from({length:6},()=>Array.from({length:4},()=>({name:"",value:"",plus:0}))),recMain4:[...pr.m4],recMain5:[...pr.m5],recMain6:[...pr.m6],recSub:[...pr.sub]};
+  }
+  const d=store[k()];
+  d.main=d.main||["HP","攻撃力","防御力","","",""];d.main[0]="HP";d.main[1]="攻撃力";d.main[2]="防御力";
+  d.discRanks=d.discRanks||Array(6).fill("S");d.discSets=d.discSets||Array(6).fill("");
+  if(typeof d.autoCalc!=="boolean")d.autoCalc=true;if(typeof d.combatMode!=="boolean")d.combatMode=false;
+  d.wengineRef=Math.min(5,Math.max(1,Number(d.wengineRef)||1));
+  d.hidden=d.hidden||[];d.recMain4=d.recMain4||[];d.recMain5=d.recMain5||[];d.recMain6=d.recMain6||[];d.recSub=d.recSub||[];
+  d.subs=d.subs||Array.from({length:6},()=>Array.from({length:4},()=>({name:"",value:"",plus:0})));
+  return d;
+}
+function save(){
+  try{
+    localStorage.setItem("zzz7_data",JSON.stringify(store));localStorage.setItem("zzz7_chars",JSON.stringify(chars));
+    localStorage.setItem("zzz7_profiles",JSON.stringify(profiles));localStorage.setItem("zzz7_cc",JSON.stringify(customChars));
+    localStorage.setItem("zzz7_cw",JSON.stringify(customWengines));localStorage.setItem("zzz7_cd",JSON.stringify(customDiscSets));
+    localStorage.setItem("zzz7_sync_url",syncUrl);localStorage.setItem("zzz7_gist_cfg",JSON.stringify(gistCfg));
+  }catch(e){}
+}
+
+function getActiveSetBonuses(d){const cnt={};(d.discSets||[]).forEach(id=>{if(id)cnt[id]=(cnt[id]||0)+1;});return Object.entries(cnt).filter(([,n])=>n>=2).map(([id,n])=>({set:findDiscSet(id),count:n,is4:n>=4})).filter(x=>x.set);}
+function addBonus(pct,flat,st,val){if(!st||isNaN(val))return;if(["HP%","攻撃力%","防御力%","会心率","会心ダメージ","暴傷ダメージ","貫通率","衝撃力","異常掌握","エネルギー自動回復",...ALL_ATTR_DMG].includes(st))pct[st]=(pct[st]||0)+val;else flat[st]=(flat[st]||0)+val;}
+function getWepRefStats(wep,ref,role){if(!wep||wep.role!==role)return{};const out={};(wep.refList||[]).forEach(([st,a,b])=>{out[st]=lin(ref,a,b);});if(wep.customRefStat&&wep.customRefR1!=null)out[wep.customRefStat]=lin(ref,Number(wep.customRefR1)||0,Number(wep.customRefR5)||Number(wep.customRefR1)||0);return out;}
+function getWepRefText(wep,ref,role){if(!wep)return"";const st=getWepRefStats(wep,ref,role),parts=Object.entries(st).map(([k,v])=>`${k}+${v}${k.includes("マスタリー")?"Pt":"%"}`),mis=wep.role!==role?"（※特性不一致）":"";return parts.length?`★${ref}効果：${parts.join(" / ")} ${mis}`:(mis||`★${ref}装備中`);}
+
+function computeStats(forceCombat=null){
+  const d=data(),p=profile(),b=p.base,wep=findWengine(d.wengineId),ref=d.wengineRef||1;
+  const activeSets=getActiveSetBonuses(d),useCombat=forceCombat!==null?forceCombat:d.combatMode,pct={},flat={};
+  if(wep&&wep.advStat)addBonus(pct,flat,wep.advStat,Number(wep.advVal)||0);
+  activeSets.forEach(x=>{if(x.set.stat&&x.set.val)addBonus(pct,flat,x.set.stat,Number(x.set.val)||0);});
+  for(let i=0;i<6;i++){
+    const mn=i<3?DISC_MAIN_POOL[i][0]:d.main[i],rk=d.discRanks[i]||"S";
+    if(mn&&DISC_VAL[rk][mn]!=null)addBonus(pct,flat,mn,DISC_VAL[rk][mn]);
+    d.subs[i].forEach(sv=>{if(sv.name){const num=parseNum(sv.value);if(!isNaN(num))addBonus(pct,flat,sv.name,num);}});
+  }
+  const openCD=(Number(b.cd)||0)+(pct["会心ダメージ"]||0),cdToCr=Number(b.cdToCr)||0,convertedCR=cdToCr>0?+(openCD*cdToCr).toFixed(2):0;
+  const cPct={...pct},cFlat={...flat},labels=[];
+  const wEff=getWepRefStats(wep,ref,p.role);
+  Object.entries(wEff).forEach(([s,v])=>addBonus(cPct,cFlat,s,v));
+  if(wep&&wep.role===p.role&&Object.keys(wEff).length)labels.push(getWepRefText(wep,ref,p.role));
+  const bc=findBuiltinChar(selected);
+  if(bc&&bc.selfCombat){Object.entries(bc.selfCombat.stats||{}).forEach(([s,v])=>addBonus(cPct,cFlat,s,v));labels.push(bc.selfCombat.label);}
+  if(p.mindscape>=3)labels.push("M3:スキルLv+2");if(p.mindscape>=5)labels.push("M5:スキルLv+2");
+  if(bc&&bc.mEffects)Object.entries(bc.mEffects).forEach(([lv,eff])=>{if(p.mindscape>=Number(lv)){Object.entries(eff.stats||{}).forEach(([s,v])=>addBonus(cPct,cFlat,s,v));labels.push(eff.label);}});
+  if(p.strLv>0){
+    if(bc&&bc.strInfo){labels.push(`STR ${p.strLv}/6: ${bc.strInfo.desc}`);const lvEff=bc.strInfo.levels[p.strLv];if(lvEff)Object.entries(lvEff[1]||{}).forEach(([s,v])=>addBonus(cPct,cFlat,s,v));}
+    else labels.push(`ポテンシャル解放 STR ${p.strLv}/6`);
+  }
+  activeSets.forEach(x=>{if(x.is4&&x.set.set4Desc){Object.entries(x.set.set4Stats||{}).forEach(([s,v])=>addBonus(cPct,cFlat,s,v));labels.push(`4セット(${x.set.name}): ${x.set.set4Desc}`);}});
+  Object.entries(p.customBuffs||{}).forEach(([s,v])=>{const nv=Number(v);if(nv)addBonus(cPct,cFlat,s,nv);});
+
+  const aPct=useCombat?cPct:pct,aFlat=useCombat?cFlat:flat;
+  const wepAtk=wep&&!wep.isDefBase?(Number(wep.baseATK)||0):0,wepDef=wep&&wep.isDefBase?(Number(wep.baseDEF)||0):0;
+  const baseATK=(Number(b.atk)||0)+wepAtk,baseHP=Number(b.hp)||0,baseDEF=(Number(b.def)||0)+wepDef;
+  const hp=Math.round(baseHP*(1+(aPct["HP%"]||0)/100)+(aFlat["HP"]||0));
+  const atk=Math.round(baseATK*(1+(aPct["攻撃力%"]||0)/100)+(aFlat["攻撃力"]||0));
+  const def=Math.round(baseDEF*(1+(aPct["防御力%"]||0)/100)+(aFlat["防御力"]||0));
+  const imp=Math.round((Number(b.impact)||0)*(1+(aPct["衝撃力"]||0)/100));
+  const am=Math.round((Number(b.am)||0)*(1+(aPct["異常掌握"]||0)/100));
+  const er=+((Number(b.er)||0)*(1+(aPct["エネルギー自動回復"]||0)/100)).toFixed(2);
+  const cr=+((Number(b.cr)||0)+(aPct["会心率"]||0)+convertedCR).toFixed(1);
+  const cd=+((Number(b.cd)||0)+(aPct["会心ダメージ"]||0)).toFixed(1);
+  const sd=+((Number(b.critSharp)||150)+(aPct["暴傷ダメージ"]||0)).toFixed(1);
+  const ap=Math.round((Number(b.ap)||0)+(aFlat["異常マスタリー"]||0));
+  const pr=+((Number(b.penRatio)||0)+(aPct["貫通率"]||0)).toFixed(1);
+  const pf=Math.round(aFlat["貫通値"]||0);
+  const sheer=Math.round(atk*0.3+hp*(Number(b.hpToSheer)||0));
+  const sharp=Math.round(def*0.8+(aFlat["シャープネス"]||0));
+
+  const values={"HP":`${hp}`,"攻撃力":`${atk}`,"防御力":`${def}`,"衝撃力":`${imp}`,"会心率":`${cr}%`,"会心ダメージ":`${cd}%`,"暴傷ダメージ":`${sd}%`,"異常マスタリー":`${ap}`,"異常掌握":`${am}`,"貫通率":`${pr}%`,"貫通値":`${pf}`,"エネルギー自動回復":`${er}`,"透徹力":`${sheer}`,"アドレナリン自動回復":b.er?"0":"基礎値","シャープネス":`${sharp}`};
+  ALL_ATTR_DMG.forEach(a=>{values[a]=`${+(aPct[a]||0).toFixed(1)}%`;});
+  const breakdowns={"HP":`基礎${baseHP}×(1+${(aPct["HP%"]||0).toFixed(1)}%)+${aFlat["HP"]||0}`,"攻撃力":`基礎${baseATK}×(1+${(aPct["攻撃力%"]||0).toFixed(1)}%)+${aFlat["攻撃力"]||0}`,"防御力":`基礎${baseDEF}×(1+${(aPct["防御力%"]||0).toFixed(1)}%)+${aFlat["防御力"]||0}`,"会心率":`基礎${b.cr}%+${(aPct["会心率"]||0).toFixed(1)}%${convertedCR?`+変換${convertedCR.toFixed(1)}%`:""}`,"透徹力":`攻${atk}×30%+HP${hp}×${((Number(b.hpToSheer)||0)*100).toFixed(0)}%`};
+  return{values,breakdowns,wep,activeSets,labels,finalCR:cr,convertedCR};
+}
+
+const getDisplayCur=(s,comp)=>{const d=data();if(d.autoCalc&&comp&&comp.values[s]!==undefined)return(s==="アドレナリン自動回復"&&d.current[s])?d.current[s]:comp.values[s];return d.current[s]??"";};
+const isHidden=s=>data().hidden.includes(s);
+function isFinalRec(s){
+  const d=data(),r=profile().role;
+  if(d.recSub.includes(s)||d.recMain4.includes(s)||d.recMain5.includes(s)||d.recMain6.includes(s))return true;
+  for(const sub of d.recSub)if(SUB_TO_FINAL[sub]===s)return true;
+  if(r==="命破"&&(s==="HP"||s==="透徹力"))return true;
+  if(r==="鋭御"&&(s==="防御力"||s==="暴傷ダメージ"||s==="シャープネス"))return true;
+  return false;
+}
+const isMainRec=(i,s)=>{const d=data();return i===3?d.recMain4.includes(s):i===4?d.recMain5.includes(s):i===5?d.recMain6.includes(s):false;};
+function getStatStatus(cur,tar){
+  const t=parseNum(tar);if(isNaN(t))return{state:"none",text:"目標未設定",pct:0};
+  const c=parseNum(cur);if(isNaN(c))return{state:"lack",text:`目標 ${tar}`,pct:0};
+  const pct=Math.min(100,Math.max(0,Math.round((c/t)*100)));
+  if(c>=t)return{state:"ok",text:"達成 ✓",pct:100};
+  return{state:"lack",text:`あと +${fmtDiff(t-c)}${String(tar).includes("%")?"%":""}`,pct};
+}
+const calcDiscHits=i=>data().subs[i].reduce((a,v)=>a+(v.name&&data().recSub.includes(v.name)?1+(Number(v.plus)||0):0),0);
+const calcTotalHits=()=>[0,1,2,3,4,5].reduce((a,i)=>a+calcDiscHits(i),0);
+
+function updateStatCardUI(s,comp){
+  const d=data(),card=document.querySelector(`[data-stat-card="${CSS.escape(s)}"]`);if(!card)return;
+  const st=getStatStatus(getDisplayCur(s,comp),d.targets[s]);card.classList.toggle("done",st.state==="ok");
+  const bg=card.querySelector("[data-stat-badge]");if(bg){bg.className=`tag ${st.state==="ok"?"ok":st.state==="lack"?"lack":""}`;bg.textContent=st.text;}
+}
+function updateProgress(comp){
+  const d=data(),keys=FINAL_STATS.filter(s=>!isHidden(s)&&!isNaN(parseNum(d.targets[s])));
+  const done=keys.filter(s=>{const c=parseNum(getDisplayCur(s,comp)),t=parseNum(d.targets[s]);return!isNaN(c)&&c>=t;}).length;
+  const pct=keys.length?Math.round((done/keys.length)*100):0;
+  $("progressText").textContent=`${done} / ${keys.length}`;$("progressPct").textContent=`${pct}%`;$("progressBar").style.width=`${pct}%`;
+}
+function updateHitsBadges(){
+  const tot=calcTotalHits();
+  $("totalValidHits").textContent=`有効 ${tot}ヒット`;$("discHitsBadge").textContent=`全部位 有効 ${tot}ヒット`;$("confirmHits").textContent=`有効 ${tot}ヒット`;
+  for(let i=0;i<6;i++){const b=document.querySelector(`[data-disc-hits="${i}"]`);if(b)b.textContent=`有効 ${calcDiscHits(i)}ヒット`;}
+}
+
+function renderBaseInputs(){
+  const p=profile(),b=p.base;
+  const f=[["hp","基礎HP"],["atk","基礎攻撃(コア込)"],["def","基礎防御(コア込)"],["impact","衝撃力"],["cr","基礎会心率(%)"],["cd","基礎会心ダメ(%)"],["am","基礎掌握"],["ap","基礎マスタリー"],["penRatio","基礎貫通率(%)"],["er","基礎エネ回復"],["hpToSheer","HP→透徹(0.1)"],["cdToCr","ダメ→率(鋭御0.35)"]];
+  $("baseStatInputs").innerHTML=f.map(([k,l])=>`<div class="field"><label>${l}</label><input type="number" step="any" data-base-key="${k}" value="${esc(b[k]??0)}"></div>`).join("");
+  $("baseStatInputs").querySelectorAll("[data-base-key]").forEach(i=>i.oninput=()=>{b[i.dataset.baseKey]=parseFloat(i.value)||0;save();refreshComputedOnly();});
+  const bf=[["会心率","戦闘会心率+(%)"],["会心ダメージ","戦闘会心ダメ+(%)"],["暴傷ダメージ","暴傷ダメ+(%)"],["攻撃力%","戦闘攻撃+(%)"],["防御力%","戦闘防御+(%)"],["HP%","戦闘HP+(%)"],["貫通率","戦闘貫通率+(%)"],["異常マスタリー","戦闘マスタリー+(Pt)"],[ATTR_DMG[p.attr],`${p.attr}ダメ+(%)`]];
+  $("customCombatBuffInputs").innerHTML=bf.map(([k,l])=>`<div class="field"><label>${esc(l)}</label><input type="number" step="any" data-cbuff-key="${esc(k)}" value="${esc(p.customBuffs[k]??"")}" placeholder="0"></div>`).join("");
+  $("customCombatBuffInputs").querySelectorAll("[data-cbuff-key]").forEach(i=>i.oninput=()=>{const v=parseFloat(i.value);if(isNaN(v)||v===0)delete p.customBuffs[i.dataset.cbuffKey];else p.customBuffs[i.dataset.cbuffKey]=v;save();refreshComputedOnly();});
+}
+
+function refreshComputedOnly(){
+  const d=data(),comp=computeStats();
+  if(d.autoCalc)FINAL_STATS.forEach(s=>{
+    const inp=document.querySelector(`[data-cur="${CSS.escape(s)}"]`);if(inp&&s!=="アドレナリン自動回復")inp.value=getDisplayCur(s,comp);
+    const bd=document.querySelector(`[data-breakdown="${CSS.escape(s)}"]`);if(bd)bd.textContent=comp.breakdowns[s]||"";
+  });
+  updateSharpNotice();FINAL_STATS.forEach(s=>updateStatCardUI(s,comp));updateProgress(comp);updateHitsBadges();
+}
+
+function updateSharpNotice(){
+  const p=profile(),box=$("sharpNoticeBox");
+  if(p.role!=="鋭御"){box.style.display="none";return;}
+  const o=computeStats(false),c=computeStats(true),lack=Math.max(0,+(200-c.finalCR).toFixed(1));
+  box.style.display="block";
+  box.innerHTML=`<b>⚡ 鋭御（シャープネス）自動計算</b>：開幕変換 <b>+${o.convertedCR.toFixed(1)}%</b> → 開幕率 <b>${o.finalCR}%</b> ／ 戦闘時予測率 <b style="color:#ffd36c">${c.finalCR}%</b> ${lack>0?`（多重会心200%まであと <b style="color:#f5a67e">${lack}%</b>）`:'（<b style="color:#6de4ad">多重会心200%到達 ✓</b>）'}`;
+}
+
+function renderChips(cid,pool,sel,fn){$(cid).innerHTML=pool.map(x=>`<span class="chip ${sel.includes(x)?"active":""}" data-chip="${esc(x)}">${esc(x)}</span>`).join("");$(cid).querySelectorAll("[data-chip]").forEach(el=>el.onclick=()=>fn(el.dataset.chip));}
+const toggleArr=(a,x)=>{const i=a.indexOf(x);if(i>=0)a.splice(i,1);else a.push(x);};
+
+function render(){
+  const d=data(),p=profile(),comp=computeStats();
+  const opts=chars.map(c=>`<option ${c===selected?"selected":""}>${esc(c)}</option>`).join("");
+  $("charSelect").innerHTML=opts;$("confirmCharSwitch").innerHTML=opts;
+  $("roleSelect").innerHTML=ROLES.map(r=>`<option ${r===p.role?"selected":""}>${esc(r)}</option>`).join("");
+  $("attrSelect").innerHTML=ATTRS.map(a=>`<option ${a===p.attr?"selected":""}>${esc(a)}</option>`).join("");
+  $("mindscapeSelect").value=String(p.mindscape||0);$("strSelect").value=String(p.strLv||0);
+  $("owned").value=d.owned;$("buildSelect").value=build;
+  $("autoCalcToggle").checked=d.autoCalc;$("combatModeToggle").checked=d.combatMode;
+  $("quickCloudBtns").style.display=(gistCfg.token&&gistCfg.gistId)?"flex":"none";
+  $("headerBadge").textContent=`${selected}｜${p.role}・${p.attr} (M${p.mindscape||0}/STR${p.strLv||0})`;
+  renderBaseInputs();updateSharpNotice();
+
+  $("wengineRefSelect").value=String(d.wengineRef||1);
+  if(comp.wep){
+    const w=comp.wep,bl=w.isDefBase?`基礎防御 +${w.baseDEF}`:`基礎攻撃 +${w.baseATK}`,u=w.advStat.includes("マスタリー")?"":"%";
+    $("wengineSummaryTag").textContent=`${bl} / ${w.advStat} +${w.advVal}${u}`;
+    $("wengineSelectedName").textContent=`[${w.rank}/${w.role}] ${w.name} ★${d.wengineRef}`;
+    $("wengineSelectedSub").textContent=`${bl}・上級：${w.advStat}+${w.advVal}${u} ${w.motif?`(${w.motif})`:""}`;
+    $("wengineRefEffectText").textContent=getWepRefText(w,d.wengineRef,p.role);
+  }else{
+    $("wengineSummaryTag").textContent="未選択";$("wengineSelectedName").textContent="未選択（クリックして検索・選択）";
+    $("wengineSelectedSub").textContent="S級検索、または「＋新規登録」でA級追加";$("wengineRefEffectText").textContent="";
+  }
+
+  $("activeSetBadges").innerHTML=comp.activeSets.length?comp.activeSets.map(x=>`<span class="tag ${x.is4?"good":"blue"}">${esc(x.set.name)} (${x.is4?"4セット":"2セット"}: ${esc(x.set.desc)})</span>`).join(""):'<span class="xs">2枚以上同シリーズで2セット効果発動</span>';
+  $("activeBuffSummary").innerHTML=comp.labels.length?comp.labels.map(l=>`<div>• ${esc(l)}</div>`).join(""):'<div class="xs">発動中の凸・STR・4セットバフなし</div>';
+  $("hideOptions").innerHTML=FINAL_STATS.map(s=>`<label class="hide-item"><input type="checkbox" data-hide="${esc(s)}" ${!isHidden(s)?"checked":""}>${esc(s)}</label>`).join("");
+  $("hideOptions").querySelectorAll("[data-hide]").forEach(x=>x.onchange=()=>{const s=x.dataset.hide;if(x.checked)d.hidden=d.hidden.filter(v=>v!==s);else if(!d.hidden.includes(s))d.hidden.push(s);save();render();});
+  $("finalStatTitle").textContent=d.combatMode?"最終ステータス（戦闘時バフ込）":"最終ステータス（開幕）";
+  $("calcModeDesc").textContent=!d.autoCalc?"手動入力モード":d.combatMode?`開幕 ＋ M${p.mindscape} ＋ STR${p.strLv} ＋ 音動機★${d.wengineRef} ＋ 4セット反映中`:"基礎＋音動機上級＋ディスク反映中";
+
+  $("finalStats").innerHTML=FINAL_STATS.filter(s=>!isHidden(s)).map(s=>{
+    const rec=isFinalRec(s),cur=getDisplayCur(s,comp),tar=d.targets[s]??"",st=getStatStatus(cur,tar),locked=d.autoCalc&&s!=="アドレナリン自動回復",bd=d.autoCalc?(comp.breakdowns[s]||""):"";
+    return`<div class="stat ${rec?"good":""} ${st.state==="ok"?"done":""}" data-stat-card="${esc(s)}"><div class="row between"><span class="name">${esc(s)} ${rec?"★":""}</span><span class="tag ${st.state==="ok"?"ok":st.state==="lack"?"lack":""}" data-stat-badge>${esc(st.text)}</span></div><div class="grid"><div class="field"><label>${locked?(d.combatMode?"戦闘時":"開幕"):"現在値"}</label><input class="${locked?(d.combatMode?"combat-locked":"auto-locked"):""}" data-cur="${esc(s)}" value="${esc(cur)}" ${locked?"readonly":""}></div><div class="field"><label>目標値</label><input data-target="${esc(s)}" value="${esc(tar)}" placeholder="例: 80%"></div></div>${bd?`<div class="xs" data-breakdown="${esc(s)}">${esc(bd)}</div>`:""}</div>`;
+  }).join("");
+  $("finalStats").querySelectorAll("[data-cur]").forEach(x=>x.oninput=()=>{d.current[x.dataset.cur]=x.value;save();updateStatCardUI(x.dataset.cur,comp);updateProgress(comp);});
+  $("finalStats").querySelectorAll("[data-target]").forEach(x=>x.oninput=()=>{d.targets[x.dataset.target]=x.value;save();updateStatCardUI(x.dataset.target,comp);updateProgress(comp);});
+
+  $("discs").innerHTML=Array.from({length:6},(_,i)=>{
+    const pool=DISC_MAIN_POOL[i],fix=i<3,rk=d.discRanks[i]||"S",mn=fix?pool[0]:(d.main[i]||""),mv=mn&&DISC_VAL[rk][mn]!=null?DISC_VAL[rk][mn]:"",mu=mn&&(mn.includes("%")||PCT_FINAL.has(mn)||["衝撃力","異常掌握","エネルギー自動回復"].includes(mn))?"%":"",mg=isMainRec(i,mn),so=findDiscSet(d.discSets[i]),snames=d.subs[i].map(v=>v.name).filter(Boolean);
+    return`<div class="disc"><div class="row between"><h3>ディスク [${i+1}]</h3><div class="row"><select data-rank="${i}" style="width:auto;padding:2px 6px;font-size:11px"><option value="S" ${rk==="S"?"selected":""}>S Lv.15</option><option value="A" ${rk==="A"?"selected":""}>A Lv.12</option></select><span class="tag good" data-disc-hits="${i}">有効 ${calcDiscHits(i)}ヒット</span></div></div><button class="picker-btn" data-pick-disc="${i}" style="padding:6px 8px"><span class="small" style="color:${so?"var(--text)":"var(--muted)"};font-weight:${so?700:400}">${so?esc(so.name):"シリーズ未選択"}</span><span class="tag">${so?esc(so.desc):"選択▸"}</span></button>${fix?"":`<select data-main="${i}"><option value="">メイン未設定</option>${pool.map(m=>`<option ${m===mn?"selected":""}>${esc(m)}</option>`).join("")}</select>`}<div class="mainstat ${mg?"good":""}"><span>${esc(mn||"未設定")} ${mv!==""?`+${mv}${mu}`:""}</span>${mg?'<span class="tag good">★推奨</span>':(fix?'<span class="tag">固定</span>':"")}</div><div class="substats">${d.subs[i].map((v,j)=>{const g=v.name&&d.recSub.includes(v.name),dup=v.name&&(snames.filter(n=>n===v.name).length>1||v.name===mn);return`<div class="substat ${g?"good":""} ${dup?"dup":""}"><select data-sub="${i}-${j}"><option value="">未設定</option>${DISC_SUB_POOL.map(s=>`<option ${s===v.name?"selected":""}>${esc(s)}</option>`).join("")}</select><input data-val="${i}-${j}" value="${esc(v.value)}" placeholder="数値"><select data-plus="${i}-${j}">${[0,1,2,3,4,5].map(n=>`<option value="${n}" ${(Number(v.plus)||0)===n?"selected":""}>+${n}</option>`).join("")}</select></div>`;}).join("")}</div></div>`;
+  }).join("");
+
+  $("discs").querySelectorAll("[data-rank]").forEach(x=>x.onchange=()=>{d.discRanks[+x.dataset.rank]=x.value;save();render();});
+  $("discs").querySelectorAll("[data-pick-disc]").forEach(x=>x.onclick=()=>openPicker("disc",{slotIdx:+x.dataset.pickDisc,mode:"single"}));
+  $("discs").querySelectorAll("[data-main]").forEach(x=>x.onchange=()=>{d.main[+x.dataset.main]=x.value;save();render();});
+  $("discs").querySelectorAll("[data-sub]").forEach(x=>x.onchange=()=>{
+    const[i,j]=x.dataset.sub.split("-").map(Number),prev=d.subs[i][j].name;d.subs[i][j].name=x.value;
+    if(!x.value){d.subs[i][j].value="";d.subs[i][j].plus=0;}else if(x.value!==prev&&SUB_STEP_S[x.value]){const v=+(SUB_STEP_S[x.value]*(1+(Number(d.subs[i][j].plus)||0))).toFixed(1);d.subs[i][j].value=x.value.includes("%")||x.value.includes("会心")?`${v}%`:`${Math.round(v)}`;}
+    save();render();
+  });
+  $("discs").querySelectorAll("[data-val]").forEach(x=>x.oninput=()=>{const[i,j]=x.dataset.val.split("-").map(Number);d.subs[i][j].value=x.value;save();refreshComputedOnly();});
+  $("discs").querySelectorAll("[data-plus]").forEach(x=>x.onchange=()=>{
+    const[i,j]=x.dataset.plus.split("-").map(Number),pl=Number(x.value);d.subs[i][j].plus=pl;
+    const nm=d.subs[i][j].name;if(nm&&SUB_STEP_S[nm]){const v=+(SUB_STEP_S[nm]*(1+pl)).toFixed(1);d.subs[i][j].value=nm.includes("%")||nm.includes("会心")?`${v}%`:`${Math.round(v)}`;const vi=document.querySelector(`[data-val="${i}-${j}"]`);if(vi)vi.value=d.subs[i][j].value;}
+    save();refreshComputedOnly();
+  });
+
+  renderChips("recMain4Chips",DISC_MAIN_POOL[3],d.recMain4,it=>{toggleArr(d.recMain4,it);save();render();});
+  renderChips("recMain5Chips",DISC_MAIN_POOL[4],d.recMain5,it=>{toggleArr(d.recMain5,it);save();render();});
+  renderChips("recMain6Chips",DISC_MAIN_POOL[5],d.recMain6,it=>{toggleArr(d.recMain6,it);save();render();});
+  renderChips("recSubChips",DISC_SUB_POOL,d.recSub,it=>{toggleArr(d.recSub,it);save();render();});
+  updateHitsBadges();updateProgress(comp);renderConfirm();
+}
+
+function renderConfirm(){
+  const d=data(),p=profile(),comp=computeStats(),col=ATTR_COL[p.attr]||"#72a9ed";
+  $("cBuildA").classList.toggle("active",build==="motif");$("cBuildB").classList.toggle("active",build==="other");
+  $("confirmModeTag").textContent=d.combatMode?"戦闘時":"開幕";$("confirmModeTag").className=`tag ${d.combatMode?"good":"blue"}`;
+  $("confirmBanner").innerHTML=p.img?`<img src="${esc(p.img)}" alt="${esc(selected)}">`:`<div class="c-banner-fallback" style="background:radial-gradient(circle at 50% 30%,${col}44,#14161e 75%)"><b>${esc(selected)}</b><span class="xs">入力タブの「🖼 画像登録」でキャラ絵を設定できます</span></div>`;
+  $("confirmCharName").textContent=selected;$("confirmAttrTag").textContent=p.attr;$("confirmAttrTag").style.color=col;
+  $("confirmRoleTag").textContent=p.role;$("confirmStrBadge").innerHTML=`<em>STR</em> ${p.strLv||0} / 6`;
+  $("confirmWepLine").textContent=comp.wep?`音動機：${comp.wep.name} ★${d.wengineRef}`:"音動機：未選択";
+  $("confirmMindscapes").innerHTML=[1,2,3,4,5,6].map(n=>`<span class="c-mnode ${(p.mindscape||0)>=n?"on":""}">${n}</span>`).join("");
+
+  const vis=FINAL_STATS.filter(s=>!isHidden(s)),withT=vis.filter(s=>!isNaN(parseNum(d.targets[s]))),noT=vis.filter(s=>isNaN(parseNum(d.targets[s])));
+  $("confirmGauges").innerHTML=withT.length?withT.map(s=>{
+    const cur=getDisplayCur(s,comp)||"0",tar=d.targets[s],st=getStatStatus(cur,tar),ok=st.state==="ok";
+    return`<div class="g-row"><div class="g-name">${esc(s)}</div><div class="g-track"><div class="g-fill ${ok?"ok":"ing"}" style="position:absolute;left:0;top:0;width:${st.pct}%"></div><div class="g-val">${esc(cur)} / ${esc(tar)}</div></div><div class="g-check ${ok?"ok":""}">✓</div></div>`;
+  }).join(""):'<div class="xs">入力タブで「目標値」を入力すると進捗ゲージが表示されます。</div>';
+  $("confirmMiniStats").innerHTML=noT.map(s=>`<div class="c-mini-item"><span style="color:${isFinalRec(s)?"#ffd36c":"var(--muted)"}">${esc(s)}</span><b>${esc(getDisplayCur(s,comp)||"-")}</b></div>`).join("");
+  $("confirmMiniStats").style.display=noT.length?"grid":"none";
+
+  $("confirmDiscs").innerHTML=Array.from({length:6},(_,i)=>{
+    const rk=d.discRanks[i]||"S",lv=rk==="S"?"Lv.15":"Lv.12",so=findDiscSet(d.discSets[i]),mn=i<3?DISC_MAIN_POOL[i][0]:(d.main[i]||"未設定"),mv=mn&&DISC_VAL[rk][mn]!=null?DISC_VAL[rk][mn]:"",mu=mn&&(mn.includes("%")||PCT_FINAL.has(mn)||["衝撃力","異常掌握","エネルギー自動回復"].includes(mn))?"%":"",mg=isMainRec(i,mn),subs=d.subs[i].filter(v=>v.name),ec=so?so.col:"#3a3f4f",el=so?(so.logo||so.name.slice(0,2)):"NO\nSET";
+    return`<div class="c-disc"><div class="c-disc-top"><div><div class="c-disc-title">${esc(so?so.name:"未設定")}[${i+1}]</div><div class="c-disc-lv"><span class="c-rank-dot ${rk}">${rk}</span>${lv}</div></div><div class="c-disc-emblem" style="background:radial-gradient(circle,${ec}aa,#101218 75%);border-color:${ec}">${esc(el)}</div></div><div class="c-disc-main ${mg?"good":""}"><span>${esc(mn.replace("属性ダメージ","属性ダメージボーナス"))}</span><span>${mv!==""?`${mv}${mu}`:"-"}</span></div><div class="c-disc-subs">${subs.length?subs.map(v=>{const g=d.recSub.includes(v.name),pl=Number(v.plus)||0;return`<div class="c-disc-sub ${g?"good":""}"><div class="c-sub-left"><span class="c-sub-ico">${SUB_ICO[v.name]||"•"}</span><span>${esc(v.name.replace("%",""))}</span>${pl>0?`<span class="c-plus-badge">+${pl}</span>`:""}</div><span>${esc(v.value||"-")}</span></div>`;}).join(""):'<div class="xs">サブステ未設定</div>'}</div></div>`;
+  }).join("");
+  updateHitsBadges();
+}
+
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+async function generateBuildCardPng(){
+  const d=data(),p=profile(),comp=computeStats(),col=ATTR_COL[p.attr]||"#72a9ed";
+  const vis=FINAL_STATS.filter(s=>!isHidden(s)),withT=vis.filter(s=>!isNaN(parseNum(d.targets[s]))),noT=vis.filter(s=>isNaN(parseNum(d.targets[s])));
+  const topH=Math.max(330,Math.max(1,withT.length)*38+(noT.length?Math.ceil(noT.length/3)*34+24:0)+70),W=1200,H=76+topH+500;
+  const cv=document.createElement("canvas");cv.width=W;cv.height=H;const ctx=cv.getContext("2d");
+  const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#171b28");bg.addColorStop(1,"#0e1017");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#1f2433";ctx.fillRect(0,0,W,56);ctx.fillStyle="#f3f4f7";ctx.font="bold 22px system-ui,sans-serif";ctx.fillText("ZZZ CHARACTER BUILD SHEET",26,35);
+  ctx.fillStyle="#ffd36c";ctx.font="bold 18px system-ui,sans-serif";ctx.textAlign="right";
+  ctx.fillText(`${build==="motif"?"ビルドA":"ビルドB"} ｜ ${d.combatMode?"戦闘時バフ込":"開幕ステータス"} ｜ 有効 ${calcTotalHits()}ヒット`,W-26,35);ctx.textAlign="left";
+
+  const lx=26,ly=74,lw=460,lh=topH-16,imgH=lh-120;
+  ctx.fillStyle="#181b24";rr(ctx,lx,ly,lw,lh,16);ctx.fill();ctx.strokeStyle="#343a4d";ctx.lineWidth=2;rr(ctx,lx,ly,lw,lh,16);ctx.stroke();
+  ctx.save();rr(ctx,lx+2,ly+2,lw-4,imgH,14);ctx.clip();
+  let drew=false;
+  if(p.img)try{const im=await new Promise((res,rej)=>{const i=new Image();if(p.img.startsWith("http"))i.crossOrigin="anonymous";i.onload=()=>res(i);i.onerror=rej;i.src=p.img;});const sc=Math.max(lw/im.width,imgH/im.height);ctx.drawImage(im,lx+(lw-im.width*sc)/2,ly+(imgH-im.height*sc)*0.25,im.width*sc,im.height*sc);drew=true;}catch(e){}
+  if(!drew){const fg=ctx.createRadialGradient(lx+lw/2,ly+imgH/2,20,lx+lw/2,ly+imgH/2,lw*0.7);fg.addColorStop(0,col+"55");fg.addColorStop(1,"#13151d");ctx.fillStyle=fg;ctx.fillRect(lx,ly,lw,imgH);ctx.fillStyle="#fff";ctx.font="900 34px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText(selected,lx+lw/2,ly+imgH/2+10);ctx.textAlign="left";}
+  ctx.restore();
+
+  const iy=ly+imgH+14;
+  ctx.fillStyle="#f2a922";rr(ctx,lx+16,iy,28,28,6);ctx.fill();ctx.fillStyle="#111";ctx.font="900 18px system-ui,sans-serif";ctx.fillText("S",lx+24,iy+20);
+  ctx.fillStyle="#fff";ctx.font="bold 24px system-ui,sans-serif";ctx.fillText(selected,lx+54,iy+22);
+  ctx.fillStyle="#a8adba";ctx.font="bold 14px system-ui,sans-serif";ctx.fillText(`${p.attr} / ${p.role}   STR ${p.strLv||0}/6`,lx+16,iy+52);
+  ctx.fillStyle="#9cc7ff";ctx.font="bold 14px system-ui,sans-serif";ctx.fillText(comp.wep?`音動機: ${comp.wep.name} ★${d.wengineRef}`:"音動機: 未選択",lx+16,iy+78);
+  for(let n=1;n<=6;n++){const cx=lx+lw-26-(6-n)*28,cy=iy+48,on=(p.mindscape||0)>=n;ctx.fillStyle=on?"#3a2f18":"#15171f";ctx.beginPath();ctx.arc(cx,cy,11,0,Math.PI*2);ctx.fill();ctx.strokeStyle=on?"#e8b84c":"#444a5c";ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle=on?"#ffd36c":"#5f667a";ctx.font="bold 12px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText(String(n),cx,cy+4);}
+  ctx.textAlign="left";
+
+  const rx=504,ry=74,rw=W-rx-26,rh=lh;
+  ctx.fillStyle="#181b24";rr(ctx,rx,ry,rw,rh,16);ctx.fill();ctx.strokeStyle="#343a4d";ctx.lineWidth=2;rr(ctx,rx,ry,rw,rh,16);ctx.stroke();
+  ctx.fillStyle="#fff";ctx.font="bold 19px system-ui,sans-serif";ctx.fillText("ステータスの育成進捗",rx+20,ry+32);
+  let gy=ry+58;
+  withT.forEach(s=>{
+    const cur=getDisplayCur(s,comp)||"0",tar=d.targets[s],st=getStatStatus(cur,tar),ok=st.state==="ok",bx=rx+175,bw=rw-230,bh=22;
+    ctx.fillStyle="#d8dce6";ctx.font="bold 15px system-ui,sans-serif";ctx.fillText(s.slice(0,10),rx+20,gy+16);
+    ctx.fillStyle="#0f1116";rr(ctx,bx,gy,bw,bh,11);ctx.fill();ctx.strokeStyle="#353a49";ctx.lineWidth=1;rr(ctx,bx,gy,bw,bh,11);ctx.stroke();
+    if(st.pct>0){ctx.fillStyle=ok?"#e5a928":"#2e80dd";rr(ctx,bx,gy,Math.max(18,bw*(st.pct/100)),bh,11);ctx.fill();}
+    ctx.fillStyle="#fff";ctx.font="bold 13px system-ui,sans-serif";ctx.fillText(`${cur} / ${tar}`,bx+12,gy+15);
+    ctx.beginPath();ctx.arc(rx+rw-30,gy+11,11,0,Math.PI*2);ctx.strokeStyle=ok?"#4cd964":"#464c5e";ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle=ok?"#4cd964":"#464c5e";ctx.font="bold 14px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText("✓",rx+rw-30,gy+16);ctx.textAlign="left";gy+=38;
+  });
+  if(noT.length){gy+=8;const mw=(rw-56)/3;noT.forEach((s,idx)=>{const mx=rx+20+(idx%3)*(mw+8),my=gy+Math.floor(idx/3)*32;ctx.fillStyle="#222633";rr(ctx,mx,my,mw,26,7);ctx.fill();ctx.fillStyle=isFinalRec(s)?"#ffd36c":"#9aa0b2";ctx.font="bold 12px system-ui,sans-serif";ctx.fillText(s.slice(0,8),mx+8,my+17);ctx.fillStyle="#fff";ctx.textAlign="right";ctx.fillText(getDisplayCur(s,comp)||"-",mx+mw-8,my+17);ctx.textAlign="left";});}
+
+  const dy=ly+lh+18,dw=(W-52-24)/3,dh=222;
+  for(let i=0;i<6;i++){
+    const x=26+(i%3)*(dw+12),y=dy+Math.floor(i/3)*(dh+12),rk=d.discRanks[i]||"S",so=findDiscSet(d.discSets[i]),mn=i<3?DISC_MAIN_POOL[i][0]:(d.main[i]||"未設定"),mv=mn&&DISC_VAL[rk][mn]!=null?DISC_VAL[rk][mn]:"",mu=mn&&(mn.includes("%")||PCT_FINAL.has(mn)||["衝撃力","異常掌握","エネルギー自動回復"].includes(mn))?"%":"",mg=isMainRec(i,mn),subs=d.subs[i].filter(v=>v.name),ec=so?so.col:"#3a3f4f",el=so?(so.logo||so.name.slice(0,2)):"NO";
+    ctx.fillStyle="#161821";rr(ctx,x,y,dw,dh,12);ctx.fill();ctx.strokeStyle="#303442";ctx.lineWidth=1.5;rr(ctx,x,y,dw,dh,12);ctx.stroke();
+    ctx.fillStyle="#fff";ctx.font="bold 15px system-ui,sans-serif";ctx.fillText(`${(so?so.name:"未設定").slice(0,14)}[${i+1}]`,x+14,y+26);
+    ctx.fillStyle=rk==="S"?"#f2a922":"#b480ff";ctx.beginPath();ctx.arc(x+22,y+44,8,0,Math.PI*2);ctx.fill();ctx.fillStyle="#111";ctx.font="900 11px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText(rk,x+22,y+48);ctx.textAlign="left";
+    ctx.fillStyle="#cfd4e0";ctx.font="bold 13px system-ui,sans-serif";ctx.fillText(rk==="S"?"Lv.15":"Lv.12",x+35,y+48);
+    ctx.fillStyle=ec+"55";ctx.beginPath();ctx.arc(x+dw-32,y+34,20,0,Math.PI*2);ctx.fill();ctx.strokeStyle=ec;ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle="#fff";ctx.font="bold 11px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText(el.slice(0,4),x+dw-32,y+38);ctx.textAlign="left";
+    ctx.fillStyle=mg?"#ffd36c":"#fff";ctx.font="bold 16px system-ui,sans-serif";ctx.fillText(mn.replace("属性ダメージ","属性ダメ"),x+14,y+82);
+    ctx.textAlign="right";ctx.fillText(mv!==""?`${mv}${mu}`:"-",x+dw-14,y+82);ctx.textAlign="left";ctx.fillStyle="#2b2f3c";ctx.fillRect(x+14,y+92,dw-28,1);
+    subs.slice(0,4).forEach((v,j)=>{
+      const sy=y+118+j*24,g=d.recSub.includes(v.name),pl=Number(v.plus)||0,nm=v.name.replace("%","");
+      ctx.fillStyle=g?"#f5c242":"#cfd4e0";ctx.font=(g?"bold ":"")+"14px system-ui,sans-serif";ctx.fillText(`${SUB_ICO[v.name]||"•"} ${nm}`,x+14,sy);
+      if(pl>0){const tw=ctx.measureText(`${SUB_ICO[v.name]||"•"} ${nm}`).width;ctx.fillStyle=g?"#d99b26":"#3a3e4d";rr(ctx,x+22+tw,sy-12,26,16,4);ctx.fill();ctx.fillStyle=g?"#111":"#e0e3ec";ctx.font="bold 11px system-ui,sans-serif";ctx.fillText(`+${pl}`,x+26+tw,sy);}
+      ctx.fillStyle=g?"#f5c242":"#cfd4e0";ctx.font=(g?"bold ":"")+"14px system-ui,sans-serif";ctx.textAlign="right";ctx.fillText(v.value||"-",x+dw-14,sy);ctx.textAlign="left";
+    });
+  }
+  return cv.toDataURL("image/png");
+}
+
+let ms={type:"",tab:"すべて",q:"",cOpen:false,slot:-1,mode:"single"};
+const closeModal=()=>$("pickerModal").classList.remove("open");
+
+async function pushGist(quiet=false){
+  if(!gistCfg.token||!gistCfg.gistId)return alert("先にクラウド同期設定をしてください");
+  try{
+    const res=await fetch(`https://api.github.com/gists/${encodeURIComponent(gistCfg.gistId)}`,{method:"PATCH",headers:{"Accept":"application/vnd.github+json","Authorization":`Bearer ${gistCfg.token}`,"Content-Type":"application/json"},body:JSON.stringify({files:{"zzz_manager_data.json":{content:JSON.stringify({version:7,updatedAt:new Date().toISOString(),chars,profiles,store,customChars,customWengines,customDiscSets})}}})});
+    if(!res.ok)throw new Error(`HTTP ${res.status}`);gistCfg.lastSync=new Date().toLocaleString("ja-JP");save();if(!quiet)alert("クラウド(Gist)へ保存しました！");
+  }catch(e){alert("クラウド保存失敗: "+e.message);}
+}
+async function pullGist(quiet=false){
+  if(!gistCfg.token||!gistCfg.gistId)return;
+  try{
+    const res=await fetch(`https://api.github.com/gists/${encodeURIComponent(gistCfg.gistId)}`,{headers:{"Accept":"application/vnd.github+json","Authorization":`Bearer ${gistCfg.token}`}});
+    if(!res.ok)throw new Error(`HTTP ${res.status}`);const g=await res.json(),f=g.files&&g.files["zzz_manager_data.json"];
+    if(!f||!f.content)throw new Error("データなし");const o=JSON.parse(f.content);
+    if(!Array.isArray(o.chars)||!o.store)throw new Error("形式エラー");
+    chars=o.chars;profiles=o.profiles||{};store=o.store;customChars=o.customChars||[];customWengines=o.customWengines||[];customDiscSets=o.customDiscSets||[];
+    if(!chars.includes(selected))selected=chars[0]||"エレン";gistCfg.lastSync=new Date().toLocaleString("ja-JP");save();render();
+    if(!quiet)alert("クラウド(Gist)から読み込みました！");
+  }catch(e){if(!quiet)alert("クラウド読込失敗: "+e.message);}
+}
+
+function renderModal(){
+  const q=ms.q.trim().toLowerCase(),d=data();$("modalTools").style.display="grid";
+  if(ms.type==="cardimg"){
+    $("modalTools").style.display="none";$("modalClear").style.display="none";$("modalHint").textContent="スマホは「共有/写真保存」または画像を長押し保存";
+    $("modalList").innerHTML=`<div class="xs">プレビュー生成中...</div>`;
+    generateBuildCardPng().then(url=>{
+      $("modalList").innerHTML=`<img src="${url}" class="card-preview-img" alt="ビルドカード"><div class="row"><button id="dlPngBtn" class="sm primary" style="flex:1">⬇ PNGダウンロード</button><button id="sharePngBtn" class="sm goldbtn" style="flex:1">📤 共有 / 写真に保存</button></div>`;
+      $("dlPngBtn").onclick=()=>{const a=document.createElement("a");a.href=url;a.download=`zzz_${selected}_${build}.png`;a.click();};
+      $("sharePngBtn").onclick=async()=>{try{const b=await(await fetch(url)).blob(),f=new File([b],`zzz_${selected}.png`,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:`${selected} ビルドカード`});else alert("長押し保存またはPNGダウンロードをご利用ください");}catch(e){}};
+    });return;
+  }
+  if(ms.type==="cloud"){
+    $("modalSearch").style.display="none";$("modalToggleCustom").style.display="none";$("modalTabs").innerHTML="";$("modalCustomBox").style.display="none";$("modalClear").style.display="none";
+    $("modalHint").textContent="トークンはこの端末内のみ保存（書出JSONには含まれません）";
+    $("modalList").innerHTML=`
+      <div class="notice">未設定のままでもローカル保存で動作します。PC⇔スマホ共有時のみGitHubトークン（<code>gist</code>権限）を入力してください。</div>
+      <div class="custom-form">
+        <div class="field"><label>GitHub Personal Access Token</label><input id="gToken" type="password" value="${esc(gistCfg.token)}" placeholder="ghp_... / github_pat_..."></div>
+        <div class="field"><label>Gist ID（空欄なら下のボタンで自動作成）</label><input id="gId" value="${esc(gistCfg.gistId)}" placeholder="自動作成またはGist ID"></div>
+        <label class="hide-item"><input type="checkbox" id="gAutoLoad" ${gistCfg.autoLoad?"checked":""}>起動時にクラウドから自動読込</label>
+        <div class="row"><button id="gSaveCfg" class="sm">設定保存</button><button id="gCreateBtn" class="sm primary">✨ Gist新規自動作成(非公開)</button></div>
+      </div>
+      <div class="custom-form"><div class="row between"><b>手動同期</b><span class="xs">最終: ${esc(gistCfg.lastSync||"未実行")}</span></div><div class="row"><button id="gPushBtn" class="sm goldbtn" style="flex:1">☁ クラウドへ保存</button><button id="gPullBtn" class="sm primary" style="flex:1">☁ クラウドから読込</button></div></div>`;
+    const sf=()=>{gistCfg.token=$("gToken").value.trim();gistCfg.gistId=$("gId").value.trim();gistCfg.autoLoad=$("gAutoLoad").checked;save();render();};
+    $("gSaveCfg").onclick=()=>{sf();alert("保存しました");};
+    $("gCreateBtn").onclick=async()=>{
+      sf();if(!gistCfg.token)return alert("トークンを入力してください");
+      try{
+        const res=await fetch("https://api.github.com/gists",{method:"POST",headers:{"Accept":"application/vnd.github+json","Authorization":`Bearer ${gistCfg.token}`,"Content-Type":"application/json"},body:JSON.stringify({description:"ZZZ Character Manager Sync",public:false,files:{"zzz_manager_data.json":{content:JSON.stringify({version:7,updatedAt:new Date().toISOString(),chars,profiles,store,customChars,customWengines,customDiscSets})}}})});
+        if(!res.ok)throw new Error(`HTTP ${res.status}`);const c=await res.json();gistCfg.gistId=c.id;gistCfg.lastSync=new Date().toLocaleString("ja-JP");$("gId").value=c.id;save();render();
+        alert(`非公開Gistを作成しました！別端末には次のGist IDを入力してください：\n${c.id}`);
+      }catch(e){alert("作成失敗: "+e.message);}
+    };
+    $("gPushBtn").onclick=()=>{sf();pushGist(false);};$("gPullBtn").onclick=()=>{sf();pullGist(false);};return;
+  }
+  if(ms.type==="update"){
+    $("modalSearch").style.display="none";$("modalToggleCustom").style.display="none";$("modalTabs").innerHTML="";$("modalCustomBox").style.display="none";$("modalClear").style.display="none";
+    $("modalHint").textContent="既存データを消さずに新規キャラ/音動機を追加";
+    $("modalList").innerHTML=`<div class="custom-form"><b>① JSONパッチ貼付で更新</b><textarea id="patchText" rows="5" placeholder='{"chars":[...],"wengines":[]}'></textarea><button id="applyPatchBtn" class="sm primary">反映する</button></div><div class="custom-form"><b>② 外部JSON URLから取得</b><input id="syncUrlInput" value="${esc(syncUrl)}" placeholder="https://raw.githubusercontent.com/..."><button id="fetchUrlBtn" class="sm goldbtn">🔄 URLから取得</button></div>`;
+    const mp=o=>{
+      let a=0;(o.chars||[]).forEach(c=>{if(c.name){customChars=customChars.filter(x=>x.name!==c.name);customChars.push({id:c.id||"cc_"+Date.now(),...c});if(!chars.includes(c.name)){chars.push(c.name);profiles[c.name]={role:c.role||"強攻",attr:c.attr||"物理",mindscape:0,strLv:0,img:"",base:makeBase(c.name,c.role||"強攻"),customBuffs:{}};}a++;}});
+      (o.wengines||[]).forEach(w=>{if(w.name){customWengines=customWengines.filter(x=>x.id!==w.id&&x.name!==w.name);customWengines.push({id:w.id||"cw_"+Date.now(),...w});a++;}});
+      (o.discSets||[]).forEach(s=>{if(s.name){customDiscSets=customDiscSets.filter(x=>x.id!==s.id&&x.name!==s.name);customDiscSets.push({id:s.id||"cd_"+Date.now(),...s});a++;}});
+      save();closeModal();render();alert(`${a}件を更新しました！`);
+    };
+    $("applyPatchBtn").onclick=()=>{try{mp(JSON.parse($("patchText").value));}catch(e){alert("エラー: "+e.message);}};
+    $("fetchUrlBtn").onclick=async()=>{const u=$("syncUrlInput").value.trim();if(!u)return;syncUrl=u;save();try{const r=await fetch(u);if(!r.ok)throw new Error(r.status);mp(await r.json());}catch(e){alert("失敗: "+e.message);}};
+    return;
+  }
+
+  $("modalSearch").style.display="block";$("modalToggleCustom").style.display="inline-block";$("modalHint").textContent="クリックして選択";
+  if(ms.type==="wengine"){
+    $("modalTabs").innerHTML=["すべて",...ROLES].map(t=>`<button class="modal-tab ${ms.tab===t?"active":""}" data-mt="${t}">${t}</button>`).join("");
+    const items=allWengines().filter(w=>(ms.tab==="すべて"||w.role===ms.tab)&&(!q||`${w.name} ${w.role} ${w.advStat} ${w.motif||""}`.toLowerCase().includes(q)));
+    $("modalList").innerHTML=items.length?items.map(w=>`<button class="pick-item ${d.wengineId===w.id?"selected":""}" data-pid="${esc(w.id)}"><div><div style="font-weight:700">[${esc(w.rank)}/${esc(w.role)}] ${esc(w.name)}</div><div class="xs">${w.isDefBase?`基礎防御${w.baseDEF}`:`基礎攻撃${w.baseATK}`}・上級:${esc(w.advStat)}+${w.advVal}${w.advStat.includes("マスタリー")?"":"%"} ${w.motif?`・${esc(w.motif)}`:""}</div><div class="xs" style="color:#9cc7ff">${esc(getWepRefText(w,d.wengineRef||1,w.role))}</div></div><span class="tag ${d.wengineId===w.id?"good":""}">${d.wengineId===w.id?"装備中":"選択"}</span></button>`).join(""):'<div class="empty">該当なし。A級は「＋新規登録」から追加。</div>';
+    $("modalList").querySelectorAll("[data-pid]").forEach(b=>b.onclick=()=>{d.wengineId=b.dataset.pid;save();closeModal();render();});
+  }else if(ms.type==="disc"){
+    $("modalTabs").innerHTML=["すべて","会心・火力","攻撃・HP・防御","鋭御・防御","異常","属性","支援・撃破"].map(t=>`<button class="modal-tab ${ms.tab===t?"active":""}" data-mt="${t}">${t}</button>`).join("");
+    const items=allDiscSets().filter(s=>(ms.tab==="すべて"||s.cat===ms.tab)&&(!q||`${s.name} ${s.stat} ${s.set4Desc||""}`.toLowerCase().includes(q))),cur=ms.mode==="single"?d.discSets[ms.slot]:"";
+    $("modalList").innerHTML=items.map(s=>`<button class="pick-item ${cur===s.id?"selected":""}" data-pid="${esc(s.id)}"><div><div style="font-weight:700">${esc(s.name)} <span class="tag">${esc(s.cat)}</span></div><div class="xs">2セット:${esc(s.stat?`${s.stat}+${s.val}`:"特殊")} / 4セット:${esc(s.set4Desc||"-")}</div></div><span class="tag ${cur===s.id?"good":""}">${cur===s.id?"装備中":"選択"}</span></button>`).join("");
+    $("modalList").querySelectorAll("[data-pid]").forEach(b=>b.onclick=()=>{const sid=b.dataset.pid;if(ms.mode==="single")d.discSets[ms.slot]=sid;else if(ms.mode==="set4")for(let i=0;i<4;i++)d.discSets[i]=sid;else{d.discSets[4]=sid;d.discSets[5]=sid;}save();closeModal();render();});
+  }else if(ms.type==="char"){
+    $("modalTabs").innerHTML=["すべて",...ROLES].map(t=>`<button class="modal-tab ${ms.tab===t?"active":""}" data-mt="${t}">${t}</button>`).join("");
+    const items=[...BUILTIN_CHARS,...customChars].filter(c=>(ms.tab==="すべて"||c.role===ms.tab)&&(!q||`${c.name} ${c.role} ${c.attr}`.toLowerCase().includes(q)));
+    $("modalList").innerHTML=items.map(c=>{const ex=chars.includes(c.name);return`<button class="pick-item ${selected===c.name?"selected":""}" data-pc="${esc(c.name)}"><div><div style="font-weight:700">${esc(c.name)} <span class="tag">${esc(c.role)}・${esc(c.attr)}</span></div><div class="xs">基礎HP${c.hp} / ${c.role==="鋭御"?`基礎防${c.def}`:`基礎攻${c.atk}`} / 率${c.cr}%・ダメ${c.cd}%</div></div><span class="tag ${ex?"ok":"blue"}">${ex?(selected===c.name?"選択中":"切替"):"＋追加"}</span></button>`;}).join("");
+    $("modalList").querySelectorAll("[data-pc]").forEach(b=>b.onclick=()=>{const cn=b.dataset.pc;if(!chars.includes(cn)){chars.push(cn);const pr=findBuiltinChar(cn);profiles[cn]={role:pr.role,attr:pr.attr,mindscape:0,strLv:0,img:"",base:makeBase(cn,pr.role),customBuffs:{}};}selected=cn;save();closeModal();render();});
+  }
+  $("modalTabs").querySelectorAll("[data-mt]").forEach(t=>t.onclick=()=>{ms.tab=t.dataset.mt;renderModal();});
+}
+
+function renderCustomForm(){
+  const box=$("modalCustomBox");if(!ms.cOpen||["update","cloud","cardimg"].includes(ms.type)){box.style.display="none";return;}
+  box.style.display="grid";
+  if(ms.type==="wengine"){
+    box.innerHTML=`<b>カスタム音動機（A級など）を登録</b><div class="grid"><div class="field"><label>名前</label><input id="cwN" placeholder="スターライトエンジン"></div><div class="field"><label>ランク/特性</label><div class="row nowrap"><select id="cwR"><option>A</option><option>S</option><option>B</option></select><select id="cwRo">${ROLES.map(r=>`<option ${r===profile().role?"selected":""}>${r}</option>`).join("")}</select></div></div><div class="field"><label id="cwBL">基礎攻撃力</label><input id="cwB" type="number" value="594"></div><div class="field"><label>上級ステ/値</label><div class="row nowrap"><select id="cwS"><option>攻撃力%</option><option>会心率</option><option>会心ダメージ</option><option>防御力%</option><option>HP%</option><option>貫通率</option><option>衝撃力</option><option>異常マスタリー</option><option>異常掌握</option><option>エネルギー自動回復</option></select><input id="cwV" type="number" step="any" value="25" style="width:74px"></div></div><div class="field"><label>精錬効果(任意)</label><select id="cwRS"><option value="">なし</option><option>攻撃力%</option><option>会心率</option><option>会心ダメージ</option><option>暴傷ダメージ</option><option>防御力%</option><option>HP%</option><option>異常マスタリー</option>${ALL_ATTR_DMG.map(a=>`<option>${a}</option>`).join("")}</select></div><div class="field"><label>精錬値(★1/★5)</label><div class="row nowrap"><input id="cwR1" type="number" step="any" placeholder="★1"><input id="cwR5" type="number" step="any" placeholder="★5"></div></div></div><button id="cwSave" class="sm primary">登録して装備</button>`;
+    $("cwRo").onchange=()=>{const s=$("cwRo").value==="鋭御";$("cwBL").textContent=s?"基礎防御力":"基礎攻撃力";if(s&&$("cwB").value==="594")$("cwB").value="370";};
+    $("cwSave").onclick=()=>{const n=$("cwN").value.trim();if(!n)return;const ro=$("cwRo").value,isD=ro==="鋭御",bv=Number($("cwB").value)||0,o={id:"cw_"+Date.now(),name:n,rank:$("cwR").value,role:ro,isDefBase:isD,baseATK:isD?0:bv,baseDEF:isD?bv:0,advStat:$("cwS").value,advVal:Number($("cwV").value)||0,customRefStat:$("cwRS").value,customRefR1:$("cwR1").value?Number($("cwR1").value):null,customRefR5:$("cwR5").value?Number($("cwR5").value):null,motif:"カスタム",refList:[]};customWengines.push(o);data().wengineId=o.id;save();closeModal();render();};
+  }else if(ms.type==="disc"){
+    box.innerHTML=`<b>カスタムディスク登録</b><div class="grid"><input id="cdN" placeholder="シリーズ名"><select id="cdC"><option>会心・火力</option><option>攻撃・HP・防御</option><option>鋭御・防御</option><option>異常</option><option>属性</option><option>支援・撃破</option></select><select id="cdS"><option value="">2セット効果なし</option><option>会心率</option><option>会心ダメージ</option><option>攻撃力%</option><option>HP%</option><option>防御力%</option><option>貫通率</option><option>異常マスタリー</option></select><input id="cdV" type="number" value="10"></div><button id="cdSave" class="sm primary">登録</button>`;
+    $("cdSave").onclick=()=>{const n=$("cdN").value.trim();if(!n)return;const st=$("cdS").value,v=Number($("cdV").value)||0,o={id:"cd_"+Date.now(),name:n,cat:$("cdC").value,stat:st,val:v,col:"#556688",logo:n.slice(0,2),set4Stats:{},set4Desc:""};customDiscSets.push(o);if(ms.mode==="single")data().discSets[ms.slot]=o.id;save();closeModal();render();};
+  }else if(ms.type==="char"){
+    box.innerHTML=`<b>カスタムキャラ登録</b><div class="grid3"><input id="ccN" placeholder="名前"><select id="ccRo">${ROLES.map(r=>`<option>${r}</option>`).join("")}</select><select id="ccAt">${ATTRS.map(a=>`<option>${a}</option>`).join("")}</select><input id="ccHp" type="number" value="7600"><input id="ccAtk" type="number" value="880"><input id="ccDef" type="number" value="600"></div><button id="ccSave" class="sm primary">登録して追加</button>`;
+    $("ccSave").onclick=()=>{const n=$("ccN").value.trim();if(!n||chars.includes(n))return alert("名前が空か重複");const ro=$("ccRo").value,at=$("ccAt").value;customChars.push({id:"cc_"+Date.now(),name:n,role:ro,attr:at,hp:Number($("ccHp").value)||7600,atk:ro==="鋭御"?0:(Number($("ccAtk").value)||880),def:Number($("ccDef").value)||600,impact:90,cr:5,cd:50,am:93,ap:92,penRatio:0,er:(ro==="命破"||ro==="鋭御")?0:1.2,hpToSheer:ro==="命破"?0.1:0,cdToCr:ro==="鋭御"?0.35:0});chars.push(n);profiles[n]={role:ro,attr:at,mindscape:0,strLv:0,img:"",base:makeBase(n,ro),customBuffs:{}};selected=n;save();closeModal();render();};
+  }
+}
+
+function openPicker(type,opts={}){
+  ms={type,tab:opts.tab||"すべて",q:"",cOpen:false,slot:opts.slotIdx??-1,mode:opts.mode||"single"};
+  $("modalTitle").textContent=type==="cardimg"?"📷 ビルドカード画像":type==="cloud"?"☁ GitHub Gist クラウド同期":type==="update"?"🔄 データ更新":type==="wengine"?"S級音動機選択（A級は新規登録）":type==="char"?"S級エージェント選択 / 追加":ms.mode==="set4"?"4セット一括選択":ms.mode==="set2"?"2セット一括選択":`ディスク[${ms.slot+1}]選択`;
+  $("modalSearch").value="";$("modalClear").style.display=(type==="wengine"||(type==="disc"&&ms.mode==="single"))?"inline-block":"none";
+  renderCustomForm();renderModal();$("pickerModal").classList.add("open");
+}
+
+$("modalClose").onclick=closeModal;$("pickerModal").onclick=e=>{if(e.target===$("pickerModal"))closeModal();};
+$("modalSearch").oninput=e=>{ms.q=e.target.value;renderModal();};
+$("modalToggleCustom").onclick=()=>{ms.cOpen=!ms.cOpen;renderCustomForm();};
+$("modalClear").onclick=()=>{if(ms.type==="wengine")data().wengineId="";else if(ms.type==="disc")data().discSets[ms.slot]="";save();closeModal();render();};
+$("charSelect").onchange=e=>{selected=e.target.value;render();};
+$("confirmCharSwitch").onchange=e=>{selected=e.target.value;render();};
+$("cBuildA").onclick=()=>{build="motif";render();};$("cBuildB").onclick=()=>{build="other";render();};
+$("exportCardImgBtn").onclick=()=>openPicker("cardimg");
+$("openCharPicker").onclick=()=>openPicker("char");$("openUpdateModal").onclick=()=>openPicker("update");
+$("openCloudModal").onclick=()=>openPicker("cloud");$("qCloudUp").onclick=()=>pushGist(false);$("qCloudDown").onclick=()=>pullGist(false);
+$("openWenginePicker").onclick=()=>openPicker("wengine",{tab:profile().role});
+$("quickSet4").onclick=()=>openPicker("disc",{mode:"set4"});$("quickSet2").onclick=()=>openPicker("disc",{mode:"set2"});
+$("roleSelect").onchange=e=>{const p=profile();p.role=e.target.value;if(p.role==="鋭御"&&!p.base.cdToCr)p.base.cdToCr=0.35;if(p.role==="命破"&&!p.base.hpToSheer)p.base.hpToSheer=0.1;save();render();};
+$("attrSelect").onchange=e=>{profile().attr=e.target.value;save();render();};
+$("mindscapeSelect").onchange=e=>{profile().mindscape=Number(e.target.value)||0;save();render();};
+$("strSelect").onchange=e=>{profile().strLv=Number(e.target.value)||0;save();render();};
+$("owned").onchange=e=>{data().owned=e.target.value;save();renderConfirm();};
+$("buildSelect").onchange=e=>{build=e.target.value;render();};
+$("wengineRefSelect").onchange=e=>{data().wengineRef=Number(e.target.value)||1;save();render();};
+$("autoCalcToggle").onchange=e=>{data().autoCalc=e.target.checked;save();render();};
+$("combatModeToggle").onchange=e=>{data().combatMode=e.target.checked;save();render();};
+
+$("pickCharImgBtn").onclick=()=>$("charImgInput").click();
+$("charImgInput").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const img=new Image(),u=URL.createObjectURL(f);
+  img.onload=()=>{const sc=Math.min(1,600/img.width),cv=document.createElement("canvas");cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);profile().img=cv.toDataURL("image/jpeg",0.8);URL.revokeObjectURL(u);save();renderConfirm();alert("キャラ画像を登録しました！");};
+  img.src=u;e.target.value="";
+};
+$("urlCharImgBtn").onclick=()=>{const u=prompt("キャラ画像URL",profile().img&&profile().img.startsWith("http")?profile().img:"");if(u!==null){profile().img=u.trim();save();renderConfirm();}};
+$("clearCharImgBtn").onclick=()=>{profile().img="";save();renderConfirm();};
+$("toggleBasePanel").onclick=()=>{const p=$("basePanel"),o=p.style.display==="none";p.style.display=o?"grid":"none";$("toggleBasePanel").textContent=o?"基礎ステ・凸/STR/バフ編集 ▴":"基礎ステ・凸/STR/バフ編集 ▾";};
+$("resetBasePreset").onclick=()=>{profile().base=makeBase(selected,profile().role);save();render();};
+$("renameChar").onclick=()=>{
+  const nx=prompt(`「${selected}」の新しい名前`,selected);if(!nx)return;const t=nx.trim();if(!t||t===selected||chars.includes(t))return;
+  chars[chars.indexOf(selected)]=t;profiles[t]=profiles[selected];delete profiles[selected];
+  ["motif","other"].forEach(b=>{const ok=`${selected}::${b}`,nk=`${t}::${b}`;if(store[ok]){store[nk]=store[ok];delete store[ok];}});
+  selected=t;save();render();
+};
+$("deleteChar").onclick=()=>{if(chars.length<=1)return alert("最後の1人は削除不可");if(!confirm(`「${selected}」を削除しますか？`))return;chars=chars.filter(c=>c!==selected);delete profiles[selected];delete store[`${selected}::motif`];delete store[`${selected}::other`];selected=chars[0];save();render();};
+$("toggleHidePanel").onclick=()=>{const p=$("hidePanel"),o=p.style.display==="none";p.style.display=o?"block":"none";};
+$("applyRoleHide").onclick=()=>{const p=profile();data().hidden=[...getRolePreset(p.role,p.attr).hide];save();render();};
+$("applyRoleRec").onclick=()=>{const p=profile(),pr=getRolePreset(p.role,p.attr),d=data();d.recMain4=[...pr.m4];d.recMain5=[...pr.m5];d.recMain6=[...pr.m6];d.recSub=[...pr.sub];save();render();};
+$("inputTab").onclick=()=>{$("inputScreen").style.display="grid";$("confirmScreen").style.display="none";$("inputTab").classList.add("active");$("confirmTab").classList.remove("active");};
+$("confirmTab").onclick=()=>{renderConfirm();$("inputScreen").style.display="none";$("confirmScreen").style.display="grid";$("confirmTab").classList.add("active");$("inputTab").classList.remove("active");};
+$("imageInput").onchange=()=>{const f=$("imageInput").files[0];if(!f)return;$("imagePreview").src=URL.createObjectURL(f);$("imagePreview").style.display="block";};
+$("exportData").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({version:7,chars,profiles,store,customChars,customWengines,customDiscSets})],{type:"application/json"}));a.download=`zzz_backup_${new Date().toISOString().slice(0,10)}.json`;a.click();};
+$("importDataBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const o=JSON.parse(await f.text());if(!Array.isArray(o.chars)||!o.store)throw new Error("不正な形式");chars=o.chars;profiles=o.profiles||{};store=o.store;customChars=o.customChars||[];customWengines=o.customWengines||[];customDiscSets=o.customDiscSets||[];selected=chars[0]||"エレン";save();render();alert("読み込み完了！");}catch(err){alert("失敗: "+err.message);}
+  e.target.value="";
+};
+
+render();
+if(gistCfg.autoLoad&&gistCfg.token&&gistCfg.gistId)pullGist(true);
+</script>
+</body>
+</html>
