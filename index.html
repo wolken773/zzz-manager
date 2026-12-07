@@ -134,6 +134,14 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
 }
 @media(max-width:390px){.c-discs{grid-template-columns:1fr}}
 </style>
+html,body{overflow-x:clip;max-width:100%}
+main,#inputScreen,#confirmScreen{grid-template-columns:minmax(0,1fr)}
+main,#inputScreen,#confirmScreen,.panel,.equip-card,.disc,.stat,.field,.row{min-width:0;max-width:100%}
+.row.nowrap>select,.row.nowrap>input{flex:1 1 0%;width:auto;min-width:0}
+.picker-btn{white-space:normal;min-width:0;max-width:100%;overflow:hidden}
+.picker-btn>*{min-width:0;overflow-wrap:anywhere}
+input[type="file"]{font-size:12px;padding:6px;max-width:100%}
+@media(max-width:360px){.row.nowrap{flex-wrap:wrap}}
 </head>
 <body>
 <header>
