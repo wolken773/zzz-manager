@@ -222,6 +222,11 @@ input[type="file"]{font-size:12px;padding:6px;max-width:100%}
   <section class="panel">
     <div class="row between"><h2>ドライバディスク（6部位）</h2><span class="tag good" id="discHitsBadge">全部位 有効 0ヒット</span></div>
     <div class="field"><label>スクリーンショット参照（確認用）</label><input type="file" id="imageInput" accept="image/*" ></div>
+<div class="row">
+  <button id="scanDiscBtn" class="sm primary" style="flex:1">🤖 画像から自動読み取り (Gemini)</button>
+  <button id="openAiCfgBtn" class="sm">⚙ AI設定</button>
+</div>
+<div class="xs" id="aiScanStatus"></div>
     <img id="imagePreview" alt="読み込み画像"><div id="discs" class="discs-in"></div>
   </section>
   <section class="panel">
@@ -968,6 +973,110 @@ $("importFile").onchange=async e=>{
 
 render();
 if(gistCfg.autoLoad&&gistCfg.token&&gistCfg.gistId)pullGist(true);
+// === Gemini AI ディスク画像読み取り ===
+let aiCfg=safeGet("zzz7_ai_cfg",{apiKey:"",model:"gemini-4-hydrogen"});
+const saveAiCfg=()=>{try{localStorage.setItem("zzz7_ai_cfg",JSON.stringify(aiCfg));}catch(e){}};
+
+$("openAiCfgBtn").onclick=()=>{
+  $("modalTitle").textContent="🤖 Gemini AI 画像読み取り設定";
+  $("modalTools").style.display="none";$("modalClear").style.display="none";
+  $("modalHint").textContent="APIキーはこの端末内のみ保存（書出やGistには含まれません）";
+  $("modalList").innerHTML=`
+    <div class="notice">Google AI Studio の無料APIキーを設定すると、HoYoLABの6部位スクショやゲーム内ディスク画面を読み取って自動入力できます。</div>
+    <div class="custom-form">
+      <div class="field"><label>Gemini API Key</label><input id="aiKeyInp" type="password" value="${esc(aiCfg.apiKey)}" placeholder="AIza..."></div>
+      <div class="field"><label>使用モデル（無料枠対応）</label>
+        <select id="aiModelSel">
+          <option value="gemini-4-hydrogen" ${aiCfg.model==="gemini-4-hydrogen"?"selected":""}>gemini-4-hydrogen（最新・高精度）</option>
+          <option value="gemini-3.8-flash" ${aiCfg.model==="gemini-3.8-flash"?"selected":""}>gemini-3.8-flash（安定版）</option>
+          <option value="gemini-3.5-flash-lite" ${aiCfg.model==="gemini-3.5-flash-lite"?"selected":""}>gemini-3.5-flash-lite（高速軽量）</option>
+        </select>
+      </div>
+      <button id="saveAiBtn" class="sm primary">設定を保存</button>
+    </div>`;
+  $("saveAiBtn").onclick=()=>{aiCfg.apiKey=$("aiKeyInp").value.trim();aiCfg.model=$("aiModelSel").value;saveAiCfg();closeModal();alert("AI設定を保存しました！");};
+  $("pickerModal").classList.add("open");
+};
+
+async function runDiscAiScan(file){
+  if(!aiCfg.apiKey){$("openAiCfgBtn").click();return;}
+  const st=$("aiScanStatus");st.textContent="⏳ 画像を解析中（数秒お待ちください）...";
+  try{
+    const img=new Image(),u=URL.createObjectURL(file);
+    await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=u;});
+    const sc=Math.min(1,1400/Math.max(img.width,img.height)),cv=document.createElement("canvas");
+    cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);
+    cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+    const b64=cv.toDataURL("image/jpeg",0.9).split(",")[1];
+    URL.revokeObjectURL(u);
+
+    const setNames=allDiscSets().map(s=>s.name).join(" / ");
+    const prompt=`あなたはゼンレスゾーンゼロのドライバディスク画像解析AIです。画像からディスク情報を読み取り、以下のJSON配列のみを出力してください。
+フォーマット: [{"slot":1,"series":"シリーズ名","rank":"S","main":"メイン名","subs":[{"name":"サブ名","value":"数値","plus":0}]}]
+厳守ルール:
+1. slotは部位番号(1〜6)。画像に6部位ある場合はすべて出力。1部位のみの場合はその部位番号(不明なら1)。
+2. seriesは次のリストから最も近い正式名称を選ぶ: ${setNames}
+3. rankは "S" または "A"。
+4. mainの「〇〇属性ダメージボーナス」は「〇〇属性ダメージ」にする。4〜6番のHP/攻撃力/防御力で%が付くものは「HP%」「攻撃力%」「防御力%」にする。
+5. subsは最大4つ。valueに「%」が含まれるHP/攻撃力/防御力は必ずnameを「HP%」「攻撃力%」「防御力%」にする。%が無い実数値のみ「HP」「攻撃力」「防御力」にする。
+6. plusは「+1」「+2」「+3」等の強化回数(無表示は0)。valueはそのまま文字列(例:"7.2%","19")。`;
+
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(aiCfg.model)}:generateContent`,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-goog-api-key":aiCfg.apiKey},
+      body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:"image/jpeg",data:b64}}]}],generationConfig:{responseMimeType:"application/json"}})
+    });
+    if(!res.ok){const errT=await res.text();throw new Error(`HTTP ${res.status}: ${errT.slice(0,120)}`);}
+    const json=await res.json();
+    const txt=(json.candidates&&json.candidates[0]&&json.candidates[0].content&&json.candidates[0].content.parts)?json.candidates[0].content.parts.map(p=>p.text||"").join(""):"";
+    const items=JSON.parse(txt.replace(/```json|```/gi,"").trim());
+    if(!Array.isArray(items)||!items.length)throw new Error("ディスクを検出できませんでした");
+
+    const d=data(),sets=allDiscSets();let applied=0;
+    const normSub=(nm,val)=>{
+      let s=String(nm||"").trim(),v=String(val||"").trim();
+      if((s==="HP"||s==="攻撃力"||s==="防御力")&&v.includes("%"))s+="%";
+      if(s==="会心ダメ")s="会心ダメージ";
+      return{name:DISC_SUB_POOL.includes(s)?s:"",value:v};
+    };
+    items.forEach(it=>{
+      const idx=Number(it.slot)-1;if(idx<0||idx>5)return;
+      if(it.rank==="A"||it.rank==="S")d.discRanks[idx]=it.rank;
+      if(it.series){
+        const sn=String(it.series).trim();
+        const hit=sets.find(x=>x.name===sn)||sets.find(x=>x.name.includes(sn)||sn.includes(x.name.slice(0,4)));
+        if(hit)d.discSets[idx]=hit.id;
+      }
+      if(idx>=3&&it.main){
+        let mn=String(it.main).replace("ボーナス","").trim();
+        if((mn==="HP"||mn==="攻撃力"||mn==="防御力")&&!DISC_MAIN_POOL[idx].includes(mn))mn+="%";
+        if(DISC_MAIN_POOL[idx].includes(mn))d.main[idx]=mn;
+      }
+      if(Array.isArray(it.subs)){
+        d.subs[idx]=Array.from({length:4},(_,j)=>{
+          const sv=it.subs[j];if(!sv)return{name:"",value:"",plus:0};
+          const ns=normSub(sv.name,sv.value);
+          return{name:ns.name,value:ns.value,plus:Math.min(5,Math.max(0,Number(sv.plus)||0))};
+        });
+      }
+      applied++;
+    });
+    save();render();
+    st.textContent=`✅ ${applied}部位のディスクを読み取って反映しました！`;
+  }catch(e){st.textContent=`❌ 読み取り失敗: ${e.message}`;}
+}
+
+$("scanDiscBtn").onclick=()=>{
+  const f=$("imageInput").files[0];
+  if(f){runDiscAiScan(f);return;}
+  if(!aiCfg.apiKey){$("openAiCfgBtn").click();return;}
+  const tmp=document.createElement("input");tmp.type="file";tmp.accept="image/*";
+  tmp.onchange=()=>{if(tmp.files[0]){
+    $("imagePreview").src=URL.createObjectURL(tmp.files[0]);$("imagePreview").style.display="block";
+    runDiscAiScan(tmp.files[0]);
+  }};
+  tmp.click();
+};
 </script>
 </body>
 </html>
