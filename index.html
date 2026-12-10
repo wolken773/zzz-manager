@@ -340,14 +340,14 @@ const CHARS_RAW=[
   ["roxy","ロクシー・イフリータ・プライス","撃破","風",8350,745,612,135,19.4,50,93,92,0,1.2,0,0,{1:["M1:暴傷+20%/会心ダメ+20%",{"暴傷ダメージ":20,"会心ダメージ":20}]},0],
   ["severian","セヴェリアン・ローウェル","強攻","風",7673,935,612,93,19.4,50,94,93,0,1.2,0,0,{2:["M2:会心ダメ+30%",{"会心ダメージ":30}]},0],
 ["sunbringer","サンブリンガー","鋭御","炎",5736,626,441,93,33.8,50,78,77,0,0,"sharp",["コア:会心率+40%",{"会心率":40}],{2:["M2:暴傷ダメ+30%",{"暴傷ダメージ":30}],6:["M6:暴傷ダメ+40%",{"暴傷ダメージ":40}]},0],
-  ["robin","ロビン","防護","エーテル",8900,710,660,95,5,50,92,92,0,1.56,0,0,{1:["M1:防御無視+15%"]},0]
+["robin","ロビン","防護","エーテル",8754,675,706,90,5,50,96,95,0,1.56,0,0,{1:["M1:防御無視+15%"]},0,18]
 ];
 const BUILTIN_CHARS=CHARS_RAW.map(c=>({
   id:c[0],name:c[1],role:c[2],attr:c[3],hp:c[4],atk:c[5],def:c[6],impact:c[7],cr:c[8],cd:c[9],am:c[10],ap:c[11],penRatio:c[12],er:c[13],
   hpToSheer:c[14]==="sheer"?0.1:0,cdToCr:c[14]==="sharp"?0.35:0,
   selfCombat:c[15]?{label:c[15][0],stats:c[15][1]}:null,
   mEffects:c[16]?Object.fromEntries(Object.entries(c[16]).map(([k,v])=>[k,{label:v[0],stats:v[1]||{}}])):{},
-  strInfo:c[17]?{desc:c[17][0],levels:c[17][1]||{}}:null
+strInfo:c[17]?{desc:c[17][0],levels:c[17][1]||{}}:null,hpPct:c[18]||0
 }));
 
 const WENGINES_RAW=[
@@ -468,8 +468,8 @@ const findDiscSet=id=>allDiscSets().find(s=>s.id===id);
 
 function makeBase(name,role="強攻"){
   const c=findBuiltinChar(name);
-  if(c)return{hp:c.hp,atk:c.atk,def:c.def,impact:c.impact,cr:c.cr,cd:c.cd,am:c.am,ap:c.ap,penRatio:c.penRatio||0,er:c.er,hpToSheer:c.hpToSheer||(role==="命破"?0.1:0),cdToCr:c.cdToCr||(role==="鋭御"?0.35:0),critSharp:role==="鋭御"?150:0};
-  return{hp:role==="鋭御"?5700:7600,atk:role==="鋭御"?0:880,def:role==="鋭御"?535:600,impact:92,cr:5,cd:50,am:93,ap:92,penRatio:0,er:(role==="命破"||role==="鋭御")?0:1.2,hpToSheer:role==="命破"?0.1:0,cdToCr:role==="鋭御"?0.35:0,critSharp:role==="鋭御"?150:0};
+  if(c)return{hp:c.hp,atk:c.atk,def:c.def,impact:c.impact,cr:c.cr,cd:c.cd,am:c.am,ap:c.ap,penRatio:c.penRatio||0,er:c.er,hpToSheer:c.hpToSheer||(role==="命破"?0.1:0),cdToCr:c.cdToCr||(role==="鋭御"?0.35:0),critSharp:role==="鋭御"?150:0,hpPct:c.hpPct||0};
+  return{hp:role==="鋭御"?5700:7600,atk:role==="鋭御"?0:880,def:role==="鋭御"?535:600,impact:92,cr:5,cd:50,am:93,ap:92,penRatio:0,er:(role==="命破"||role==="鋭御")?0:1.2,hpToSheer:role==="命破"?0.1:0,cdToCr:role==="鋭御"?0.35:0,critSharp:role==="鋭御"?150:0,hpPct:0};
 }
 
 (function migrate(){
@@ -544,6 +544,7 @@ function getWepRefText(wep,ref,role){if(!wep)return"";const st=getWepRefStats(we
 function computeStats(forceCombat=null){
   const d=data(),p=profile(),b=p.base,wep=findWengine(d.wengineId),ref=d.wengineRef||1;
   const activeSets=getActiveSetBonuses(d),useCombat=forceCombat!==null?forceCombat:d.combatMode,pct={},flat={};
+  if(b.hpPct)addBonus(pct,flat,"HP%",Number(b.hpPct));
   if(wep&&wep.advStat)addBonus(pct,flat,wep.advStat,Number(wep.advVal)||0);
   activeSets.forEach(x=>{if(x.set.stat&&x.set.val)addBonus(pct,flat,x.set.stat,Number(x.set.val)||0);});
   for(let i=0;i<6;i++){
@@ -631,7 +632,7 @@ function updateHitsBadges(){
 
 function renderBaseInputs(){
   const p=profile(),b=p.base;
-  const f=[["hp","基礎HP"],["atk","基礎攻撃(コア込)"],["def","基礎防御(コア込)"],["impact","衝撃力"],["cr","基礎会心率(%)"],["cd","基礎会心ダメ(%)"],["am","基礎掌握"],["ap","基礎マスタリー"],["penRatio","基礎貫通率(%)"],["er","基礎エネ回復"],["hpToSheer","HP→透徹(0.1)"],["cdToCr","ダメ→率(鋭御0.35)"]];
+const f=[["hp","基礎HP"],["atk","基礎攻撃(コア込)"],["def","基礎防御(コア込)"],["impact","衝撃力"],["cr","基礎会心率(%)"],["cd","基礎会心ダメ(%)"],["am","基礎掌握"],["ap","基礎マスタリー"],["penRatio","基礎貫通率(%)"],["er","基礎エネ回復"],["hpToSheer","HP→透徹(0.1)"],["cdToCr","ダメ→率(鋭御0.35)"],["hpPct","コアHP+(%)"]];
   $("baseStatInputs").innerHTML=f.map(([k,l])=>`<div class="field"><label>${l}</label><input type="number" step="any" data-base-key="${k}" value="${esc(b[k]??0)}"></div>`).join("");
   $("baseStatInputs").querySelectorAll("[data-base-key]").forEach(i=>i.oninput=()=>{b[i.dataset.baseKey]=parseFloat(i.value)||0;save();refreshComputedOnly();});
   const bf=[["会心率","戦闘会心率+(%)"],["会心ダメージ","戦闘会心ダメ+(%)"],["暴傷ダメージ","暴傷ダメ+(%)"],["攻撃力%","戦闘攻撃+(%)"],["防御力%","戦闘防御+(%)"],["HP%","戦闘HP+(%)"],["貫通率","戦闘貫通率+(%)"],["異常マスタリー","戦闘マスタリー+(Pt)"],[ATTR_DMG[p.attr],`${p.attr}ダメ+(%)`]];
