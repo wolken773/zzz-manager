@@ -174,6 +174,17 @@ input[type="file"]{font-size:12px;padding:6px;max-width:100%}
     <div class="row between"><h2>キャラクター・同期設定</h2><span class="tag good" id="headerBadge">エレン｜強攻・氷</span></div>
     <div class="grid">
       <div class="field"><label>育成キャラクター</label><div class="row nowrap"><select id="charSelect"></select><button id="renameChar" class="sm">✎</button><button id="deleteChar" class="sm danger">✕</button></div></div>
+<div class="row nowrap" style="margin-top:4px">
+  <button id="moveCharUp" class="sm" title="1つ上へ">▲</button>
+  <button id="moveCharDown" class="sm" title="1つ下へ">▼</button>
+  <select id="sortCharSel" style="flex:1;padding:5px 7px;font-size:12px">
+    <option value="">並び替え...</option>
+    <option value="name">名前順（あいうえお）</option>
+    <option value="role">特性順（強攻・撃破…）</option>
+    <option value="attr">属性順（物理・炎…）</option>
+    <option value="owned">所持キャラ優先</option>
+  </select>
+</div>
       <div class="field"><label>追加 / 更新 / クラウド同期</label><div class="row nowrap"><button id="openCharPicker" class="sm primary" style="flex:1">🔍 S級追加</button><button id="openUpdateModal" class="sm goldbtn">🔄 更新</button><button id="openCloudModal" class="sm">☁ 同期</button></div></div>
     </div>
     <div class="grid3">
@@ -1076,6 +1087,28 @@ $("scanDiscBtn").onclick=()=>{
     runDiscAiScan(tmp.files[0]);
   }};
   tmp.click();
+};
+// === キャラクター並び替え ===
+$("moveCharUp").onclick=()=>{
+  const i=chars.indexOf(selected);if(i<=0)return;
+  [chars[i-1],chars[i]]=[chars[i],chars[i-1]];save();render();
+};
+$("moveCharDown").onclick=()=>{
+  const i=chars.indexOf(selected);if(i<0||i>=chars.length-1)return;
+  [chars[i],chars[i+1]]=[chars[i+1],chars[i]];save();render();
+};
+$("sortCharSel").onchange=e=>{
+  const m=e.target.value;if(!m)return;
+  const ri=c=>ROLES.indexOf(profile(c).role),ai=c=>ATTRS.indexOf(profile(c).attr);
+  const ow=c=>{const d=store[c+"::"+build]||store[c+"::motif"];return(d&&d.owned==="no")?1:0;};
+  chars.sort((a,b)=>{
+    if(m==="name")return a.localeCompare(b,"ja");
+    if(m==="role")return ri(a)-ri(b)||ai(a)-ai(b)||a.localeCompare(b,"ja");
+    if(m==="attr")return ai(a)-ai(b)||ri(a)-ri(b)||a.localeCompare(b,"ja");
+    if(m==="owned")return ow(a)-ow(b)||ri(a)-ri(b)||a.localeCompare(b,"ja");
+    return 0;
+  });
+  e.target.value="";save();render();
 };
 </script>
 </body>
