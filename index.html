@@ -567,6 +567,18 @@ function computeStats(forceCombat=null){
   }
   activeSets.forEach(x=>{if(x.is4&&x.set.set4Desc){Object.entries(x.set.set4Stats||{}).forEach(([s,v])=>addBonus(cPct,cFlat,s,v));labels.push(`4セット(${x.set.name}): ${x.set.set4Desc}`);}});
   Object.entries(p.customBuffs||{}).forEach(([s,v])=>{const nv=Number(v);if(nv)addBonus(cPct,cFlat,s,nv);});
+if(bc&&bc.id==="roxy"){
+    const openER=+((Number(b.er)||0)*(1+(pct["エネルギー自動回復"]||0)/100)).toFixed(4);
+    const ex=Math.max(0,openER-1.2);
+    const addAtk=Math.min(960,Math.round(ex*500));
+    const addImp=Math.min(76.8,+(ex*40).toFixed(1));
+    const roxyCr=Math.min(100,Math.max(0,(Number(b.cr)||0)+(cPct["会心率"]||0)));
+    const addCd=Math.min(40,+(roxyCr*0.4).toFixed(1));
+    if(addAtk)addBonus(cPct,cFlat,"攻撃力",addAtk);
+    if(addImp)addBonus(cPct,cFlat,"衝撃力",addImp);
+    if(addCd)addBonus(cPct,cFlat,"会心ダメージ",addCd);
+    labels.push(`コア(開幕エネ${openER.toFixed(2)}):攻+${addAtk}/衝撃+${addImp}/会心ダメ+${addCd}%`);
+  }
 
   const aPct=useCombat?cPct:pct,aFlat=useCombat?cFlat:flat;
   const wepAtk=wep&&!wep.isDefBase?(Number(wep.baseATK)||0):0,wepDef=wep&&wep.isDefBase?(Number(wep.baseDEF)||0):0;
@@ -574,7 +586,7 @@ function computeStats(forceCombat=null){
   const hp=Math.round(baseHP*(1+(aPct["HP%"]||0)/100)+(aFlat["HP"]||0));
   const atk=Math.round(baseATK*(1+(aPct["攻撃力%"]||0)/100)+(aFlat["攻撃力"]||0));
   const def=Math.round(baseDEF*(1+(aPct["防御力%"]||0)/100)+(aFlat["防御力"]||0));
-  const imp=Math.round((Number(b.impact)||0)*(1+(aPct["衝撃力"]||0)/100));
+  const imp=Math.round((Number(b.impact)||0)*(1+(aPct["衝撃力"]||0)/100)+(aFlat["衝撃力"]||0));
   const am=Math.round((Number(b.am)||0)*(1+(aPct["異常掌握"]||0)/100));
   const er=+((Number(b.er)||0)*(1+(aPct["エネルギー自動回復"]||0)/100)).toFixed(2);
   const cr=+((Number(b.cr)||0)+(aPct["会心率"]||0)+convertedCR).toFixed(1);
